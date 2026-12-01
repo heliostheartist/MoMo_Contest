@@ -1,0 +1,384 @@
+openapi: "3.1.0"
+info:
+  title: Trợ lý tiền chung – API
+  description: |
+    API cho ứng dụng chia hóa đơn thông minh.
+    Mọi số tiền tính bằng đồng (VND), số nguyên.
+  version: "0.1.0"
+  contact:
+    name: MoMo Contest Team
+
+servers:
+  - url: /api
+    description: Relative path
+
+paths:
+  /health:
+    get:
+      summary: Kiểm tra trạng thái
+      operationId: getHealth
+      tags: [Health]
+      responses:
+        "200":
+          description: Dịch vụ đang chạy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  service:
+                    type: string
+                    example: momo-contest-api
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /receipts:
+    post:
+      summary: Tạo hóa đơn mới
+      operationId: createReceipt
+      tags: [Receipts]
+      description: |
+        Nhận dữ liệu hóa đơn (do mô hình đọc từ ảnh hoặc nhập tay),
+        hệ thống sinh id, tính kiểm tra chéo tự động.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceiptInput"
+            example:
+              restaurant_name: Quán Phở Hà Nội
+              items:
+                - name: Phở bò tái
+                  quantity: 2
+                  unit_price: 55000
+                  amount: 110000
+                - name: Bia Sài Gòn
+                  quantity: 3
+                  unit_price: 25000
+                  amount: 75000
+              service_charge: 9250
+              tax: 19425
+              discount: 15000
+      responses:
+        "201":
+          description: Hóa đơn đã tạo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+        "400":
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+
+    get:
+      summary: Danh sách hóa đơn
+      operationId: listReceipts
+      tags: [Receipts]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+          description: Số lượng tối đa
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: Vị trí bắt đầu
+      responses:
+        "200":
+          description: Danh sách hóa đơn
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Receipt"
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+
+  /receipts/{id}:
+    get:
+      summary: Đọc một hóa đơn
+      operationId: getReceipt
+      tags: [Receipts]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Mã hóa đơn
+      responses:
+        "200":
+          description: Chi tiết hóa đơn
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+        "404":
+          description: Không tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundError"
+
+  /receipts/{id}/allocation/preview:
+    post:
+      summary: Tính trước phần tiền theo quy tắc chia
+      operationId: previewAllocation
+      tags: [Allocations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SplitRuleInput"
+      responses:
+        "200":
+          description: Kết quả chia đã kiểm tra tổng tiền
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AllocationPreview"
+        "400":
+          description: Quy tắc chia không hợp lệ
+        "404":
+          description: Không tìm thấy hóa đơn
+
+components:
+  schemas:
+    ReceiptItem:
+      type: object
+      required: [name, quantity, unit_price, amount]
+      properties:
+        index:
+          type: integer
+          minimum: 1
+          description: Số thứ tự dòng
+        name:
+          type: string
+          description: Tên món
+        quantity:
+          type: integer
+          minimum: 1
+          description: Số lượng
+        unit_price:
+          type: integer
+          minimum: 0
+          description: Đơn giá (VND)
+        amount:
+          type: integer
+          minimum: 0
+          description: Thành tiền (VND)
+        confidence:
+          type: string
+          enum: [high, low]
+          default: high
+          description: Mức tin cậy
+        note:
+          type: string
+          nullable: true
+          description: Ghi chú nếu dòng lệch
+
+    ReceiptInput:
+      type: object
+      required: [items]
+      properties:
+        restaurant_name:
+          type: string
+          nullable: true
+          description: Tên quán
+        image_url:
+          type: string
+          format: uri
+          description: Đường dẫn ảnh hóa đơn
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ReceiptItem"
+        subtotal:
+          type: integer
+          description: Tạm tính (tự tính nếu bỏ trống)
+        service_charge:
+          type: integer
+          nullable: true
+          description: Phí phục vụ
+        tax:
+          type: integer
+          nullable: true
+          description: Thuế VAT
+        discount:
+          type: integer
+          nullable: true
+          description: Giảm giá
+        total:
+          type: integer
+          description: Tổng cộng (tự tính nếu bỏ trống)
+        total_printed:
+          type: integer
+          nullable: true
+          description: Tổng in trên hóa đơn
+
+    Receipt:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        image_url:
+          type: string
+          nullable: true
+        restaurant_name:
+          type: string
+          nullable: true
+        currency:
+          type: string
+          enum: [VND]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReceiptItem"
+        subtotal:
+          type: integer
+        service_charge:
+          type: integer
+          nullable: true
+        tax:
+          type: integer
+          nullable: true
+        discount:
+          type: integer
+          nullable: true
+        total:
+          type: integer
+        total_printed:
+          type: integer
+          nullable: true
+        cross_check:
+          type: object
+          properties:
+            items_sum_matches_subtotal:
+              type: boolean
+            total_matches_printed:
+              type: boolean
+              nullable: true
+            flagged_items:
+              type: array
+              items:
+                type: integer
+
+    ValidationError:
+      type: object
+      properties:
+        error:
+          type: string
+          example: validation_error
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            type: string
+
+    NotFoundError:
+      type: object
+      properties:
+        error:
+          type: string
+          example: not_found
+        message:
+          type: string
+
+    SplitRuleInput:
+      type: object
+      required: [members, rules]
+      properties:
+        members:
+          type: array
+          minItems: 2
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: { type: string }
+              prepaid: { type: integer, minimum: 0, default: 0 }
+        rules:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [item_index, type, shares]
+            properties:
+              item_index: { type: integer, minimum: 1 }
+              type: { type: string, enum: [equal, by_person, exact, exclude] }
+              shares:
+                type: array
+                items:
+                  type: object
+                  required: [member_name]
+                  properties:
+                    member_name: { type: string }
+                    quantity: { type: integer, minimum: 1 }
+                    amount: { type: integer, minimum: 0 }
+        extra_charges_split:
+          type: string
+          enum: [proportional, equal]
+          default: proportional
+
+    AllocationPreview:
+      type: object
+      properties:
+        receipt_id: { type: string, format: uuid }
+        total: { type: integer }
+        rounding_method: { type: string, enum: [largest_remainder] }
+        shares:
+          type: array
+          items:
+            type: object
+            properties:
+              member_name: { type: string }
+              items_total: { type: integer }
+              discount_share: { type: integer }
+              service_charge_share: { type: integer }
+              tax_share: { type: integer }
+              gross: { type: integer }
+              prepaid: { type: integer }
+              net: { type: integer }
+        validation:
+          type: object
+          properties:
+            shares_sum_equals_total: { type: boolean }
+            no_unexpected_negative: { type: boolean }
+            order_independent: { type: boolean }
+            no_duplicate_item: { type: boolean }

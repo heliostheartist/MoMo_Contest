@@ -1,12 +1,44 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trợ lý tiền chung</title>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#a50064"><title>Trợ lý tiền chung</title>
+  <style>
+    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#231b22;background:#f7f3f6;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.wrap{max-width:820px;margin:auto;padding:28px 18px 60px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}h1{font-size:1.45rem;margin:0;color:#a50064}header a{color:#a50064}h2{font-size:1.15rem;margin:0 0 14px}.card{background:white;border:1px solid #eee5eb;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 3px 16px #3113260a}.muted{color:#70666d;font-size:.92rem;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}label{font-size:.9rem;font-weight:600}input,select{font:inherit;padding:10px 12px;border:1px solid #d8cdd4;border-radius:9px;min-width:0;width:100%}button{font:inherit;border:0;border-radius:9px;padding:11px 16px;background:#a50064;color:#fff;font-weight:650;cursor:pointer}button.secondary{background:#f6e8f0;color:#8f0057}button:disabled{opacity:.55;cursor:wait}.row{display:flex;gap:10px;align-items:center}.item,.member{display:grid;grid-template-columns:2fr .7fr 1fr auto;gap:8px;align-items:center;margin:8px 0}.member{grid-template-columns:1fr 1fr auto}.small{font-size:.82rem}.danger{background:transparent;color:#a50064;padding:7px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.notice{background:#fff5df;border-radius:10px;padding:12px;color:#684d10;font-size:.9rem}.error{color:#a00032}.result{overflow:auto}.share{padding:12px 0;border-bottom:1px solid #eee}.share:last-child{border:0}.amount{font-weight:750;color:#a50064}.hidden{display:none}footer{text-align:center;color:#817780;font-size:.8rem;margin-top:24px}@media(max-width:560px){.wrap{padding:18px 12px}.card{padding:16px}.grid{grid-template-columns:1fr}.item{grid-template-columns:1.5fr .6fr 1fr auto}.item input{padding:9px 6px}.item .remove{grid-column:4}}
+  </style>
 </head>
-<body>
-  <div id="app"></div>
-  <script type="module" src="/src/main.js"></script>
-</body>
-</html>
+<body><main class="wrap">
+  <header><h1>🧾 Trợ lý tiền chung</h1><a href="/api/docs/">Tài liệu API</a></header>
+  <p class="muted">Nhập hóa đơn và thành viên để tính phần mỗi người. Phép tính chạy bằng số nguyên đồng; bạn kiểm tra kết quả trước khi chia sẻ.</p>
+  <section class="card"><h2>1. Hóa đơn</h2>
+    <div class="field"><label for="restaurant">Tên quán (không bắt buộc)</label><input id="restaurant" placeholder="Ví dụ: Quán ăn" maxlength="120"></div>
+    <div id="items"></div><button class="secondary" id="add-item" type="button">＋ Thêm món</button>
+    <div class="grid"><div class="field"><label for="discount">Giảm giá (đồng)</label><input id="discount" type="number" min="0" step="1" value="0"></div><div class="field"><label for="service">Phí phục vụ (đồng)</label><input id="service" type="number" min="0" step="1" value="0"></div><div class="field"><label for="tax">Thuế (đồng)</label><input id="tax" type="number" min="0" step="1" value="0"></div><div class="field"><label for="printed">Tổng in trên hóa đơn (không bắt buộc)</label><input id="printed" type="number" min="0" step="1" placeholder="Tự tính nếu để trống"></div></div>
+  </section>
+  <section class="card"><h2>2. Thành viên</h2><div id="members"></div><button class="secondary" id="add-member" type="button">＋ Thêm thành viên</button><div class="field"><label for="extra">Chia phí, thuế và giảm giá</label><select id="extra"><option value="proportional">Theo tỷ lệ món mỗi người</option><option value="equal">Chia đều</option></select></div></section>
+  <div class="notice">Bản này hỗ trợ nhập tay. Đọc ảnh bằng mô hình, thanh toán VietQR và xác nhận giao dịch cần cấu hình dịch vụ/tài khoản tương ứng.</div>
+  <div class="actions"><button id="calculate">Tính và lưu hóa đơn</button><span id="status" class="muted" role="status" aria-live="polite"></span></div>
+  <section id="result" class="card hidden" aria-live="polite"></section><footer>MoMo Tech Contest 2026 · Không lưu ảnh hóa đơn</footer>
+</main>
+<template id="item-template"><div class="item"><input class="name" aria-label="Tên món" placeholder="Tên món"><input class="qty" aria-label="Số lượng" type="number" min="1" step="1" value="1"><input class="price" aria-label="Đơn giá (đồng)" type="number" min="0" step="1" placeholder="Đơn giá"><button class="danger remove" type="button" aria-label="Xóa món">×</button></div></template>
+<template id="member-template"><div class="member"><input class="name" aria-label="Tên thành viên" placeholder="Tên thành viên"><input class="prepaid" aria-label="Đã ứng trước (đồng)" type="number" min="0" step="1" value="0"><button class="danger remove" type="button" aria-label="Xóa thành viên">×</button></div></template>
+<script>
+const $=s=>document.querySelector(s), fmt=n=>new Intl.NumberFormat('vi-VN').format(n)+' ₫';
+function addRow(template,target){const node=$(template).content.firstElementChild.cloneNode(true);node.querySelector('.remove').onclick=()=>node.remove();$(target).append(node);return node}
+$('#add-item').onclick=()=>addRow('#item-template','#items');$('#add-member').onclick=()=>addRow('#member-template','#members');
+addRow('#item-template','#items');addRow('#member-template','#members');addRow('#member-template','#members');
+function integer(el,label,{min=0,optional=false}={}){if(optional&&!el.value.trim())return null;const n=Number(el.value);if(!Number.isSafeInteger(n)||n<min)throw Error(label+' phải là số nguyên '+(min?'≥ '+min:'không âm'));return n}
+$('#calculate').onclick=async()=>{const btn=$('#calculate'),status=$('#status'),result=$('#result');btn.disabled=true;status.className='muted';status.textContent='Đang tính…';result.classList.add('hidden');try{
+ const itemNodes=[...document.querySelectorAll('#items .item')],memberNodes=[...document.querySelectorAll('#members .member')];
+ const items=itemNodes.map((n,i)=>{const name=n.querySelector('.name').value.trim();if(!name)throw Error(`Nhập tên món thứ ${i+1}`);const quantity=integer(n.querySelector('.qty'),'Số lượng',{min:1}),unit_price=integer(n.querySelector('.price'),'Đơn giá');return{name,quantity,unit_price,amount:quantity*unit_price}});
+ if(!items.length)throw Error('Thêm ít nhất một món');if(items.some(x=>!Number.isSafeInteger(x.amount)))throw Error('Thành tiền vượt giới hạn số an toàn');
+ const members=memberNodes.map((n,i)=>{const name=n.querySelector('.name').value.trim();if(!name)throw Error(`Nhập tên thành viên thứ ${i+1}`);return{name,prepaid:integer(n.querySelector('.prepaid'),'Tiền ứng trước')}});if(members.length<2)throw Error('Cần ít nhất hai thành viên');
+ const subtotal=items.reduce((s,x)=>s+x.amount,0),discount=integer($('#discount'),'Giảm giá'),service_charge=integer($('#service'),'Phí phục vụ'),tax=integer($('#tax'),'Thuế'),total=subtotal-discount+service_charge+tax;if(total<0)throw Error('Tổng hóa đơn không thể âm');
+ const input={restaurant_name:$('#restaurant').value.trim()||null,items,subtotal,discount,service_charge,tax,total,total_printed:integer($('#printed'),'Tổng in trên hóa đơn',{optional:true})};
+ const create=await fetch('/api/receipts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(input)}),receipt=await create.json();if(!create.ok)throw Error(receipt.message||'Không lưu được hóa đơn');
+ const rule={members,rules:receipt.items.map(item=>({item_index:item.index,type:'equal',shares:members.map(m=>({member_name:m.name}))})),extra_charges_split:$('#extra').value};
+ const response=await fetch(`/api/receipts/${receipt.id}/allocation/preview`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(rule)}),allocation=await response.json();if(!response.ok)throw Error(allocation.message||'Không tính được phần chia');
+ result.innerHTML=`<h2>3. Kết quả chia</h2><p class="muted">${receipt.restaurant_name||'Hóa đơn'} · Tổng ${fmt(receipt.total)}</p>${allocation.shares.map(s=>`<div class="share"><strong>${escapeHtml(s.member_name)}</strong> <span class="amount">${fmt(s.gross)}</span><div class="muted small">Phần món ${fmt(s.items_total)} · giảm ${fmt(s.discount_share)} · phí/thuế ${fmt(s.service_charge_share+s.tax_share)}${s.prepaid?` · đã ứng ${fmt(s.prepaid)} · còn ${fmt(s.net)}`:''}</div></div>`).join('')}<p class="muted small">Đã lưu mã hóa đơn: ${receipt.id}</p>`;result.classList.remove('hidden');status.textContent='Đã tính xong. Mỗi món hiện đang chia đều giữa các thành viên; có thể tùy chỉnh quy tắc qua API.';result.scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){status.className='error';status.textContent=e.message||'Có lỗi xảy ra'}finally{btn.disabled=false}};
+function escapeHtml(v){return v.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+</script></body></html>

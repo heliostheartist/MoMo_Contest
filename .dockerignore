@@ -1,0 +1,8 @@
+node_modules
+.git
+.github
+.gemini
+docs
+*.md
+venv
+__pycache__
