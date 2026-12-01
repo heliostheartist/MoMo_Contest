@@ -37,6 +37,22 @@ Ví dụ: `feat: thêm tải ảnh hóa đơn`, `docs: bổ sung quy tắc commi
 - Sao lưu cơ sở dữ liệu hằng ngày và kiểm tra khả năng khôi phục trước khi vận hành công khai.
 - Tệp ảnh hóa đơn là dữ liệu tạm, xóa sau khi đọc theo chính sách dữ liệu của dự án; không đưa ảnh vào bản sao lưu cơ sở dữ liệu.
 
+### Chạy ứng dụng cùng PostgreSQL
+
+- Cần Docker và Docker Compose. Chạy `docker compose up --build`; ứng dụng ở `http://localhost:3000`, tài liệu API ở `/api/docs/`.
+- Compose tạo PostgreSQL local với dữ liệu được giữ trong volume `postgres_data`. Mật khẩu trong Compose chỉ dành cho máy phát triển, không dùng khi triển khai công khai.
+- Khi chạy backend trực tiếp, đặt `DATABASE_URL` trỏ tới PostgreSQL trước `npm start`. Với dịch vụ yêu cầu TLS, đặt thêm `DATABASE_SSL=true`.
+- Khi triển khai công khai, tạo PostgreSQL riêng trên hosting, đặt `DATABASE_URL` trong cấu hình bí mật của dịch vụ app, rồi triển khai Dockerfile ở thư mục gốc repo.
+
+### Luồng hiện có
+
+- Mở trang chủ để nhập hóa đơn thủ công, thêm thành viên và tính phần chia đều. Hóa đơn được lưu trong PostgreSQL.
+- API `POST /api/receipts/:id/allocation/preview` nhận quy tắc `SplitRule` và trả kết quả xem trước. Bộ tính dùng số nguyên đồng, quy tắc phần dư lớn nhất và khóa tên thành viên ổn định; quy tắc `equal`, `by_person`, `exact`, `exclude` được hỗ trợ.
+- Phí phục vụ, thuế và giảm giá được phân bổ theo tỷ lệ món hoặc chia đều. API từ chối tổng món, tổng hóa đơn hoặc quy tắc phân bổ không khớp.
+- API đầy đủ ở `/api/docs/`.
+
+Đọc ảnh bằng mô hình, lưu kết quả phân bổ và trạng thái thanh toán, link riêng cho thành viên, QR VietQR theo tài khoản thật, và luồng sửa quy tắc từ phản hồi chưa được nối vào ứng dụng. Không nhập thông tin tài khoản thật vào mã nguồn; các mục này cần cấu hình và xác nhận từ nhóm trước khi bật.
+
 ## Làm việc với agent
 
 Hướng dẫn dành cho agent nằm trong [`AGENTS.md`](AGENTS.md).

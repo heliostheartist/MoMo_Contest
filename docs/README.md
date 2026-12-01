@@ -27,3 +27,10 @@
 - [SE: nền tảng, tính tiền, thanh toán](planning/team/se.md)
 - [DS1: đọc hóa đơn](planning/team/ds1.md)
 - [DS2: hiểu cách chia và đánh giá](planning/team/ds2.md)
+
+## API
+
+- [Đặc tả OpenAPI](../backend/src/docs/openapi.yaml)
+- [Giao diện tài liệu API](../backend/src/docs/index.html) (phục vụ tại `/api/docs/` khi chạy ứng dụng)
+- [Hướng dẫn chạy ứng dụng và PostgreSQL](../README.md#chạy-ứng-dụng-cùng-postgresql)
+- [Hướng dẫn đăng nhập và deploy lên AWS Sandbox](deployment/aws-sandbox.md)
