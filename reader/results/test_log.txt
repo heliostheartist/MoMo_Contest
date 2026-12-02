@@ -1,0 +1,11 @@
+2026-11-28T01:26:16.887179 tag=TEST_cord model=None modes=check,agent,vote runs=3
+2026-11-28T01:26:16.887179 tag=TEST_cordhard model=None modes=check,agent,vote runs=3
+2026-11-28T02:11:08+07:00 CHỐT TRƯỚC TEST MC-OCR: mặc định=vote, dự phòng rẻ=check; chỉ số chính=sai mà không báo, phụ=báo nhầm, chi phí
+2026-11-28T02:11:08.815729 tag=TEST_mcocr model=None modes=check,vote runs=3
+2026-11-28T02:23:35+07:00 CẤU HÌNH CUỐI v6 (thêm ADJ_UNPRINTED từ soát test MC-OCR; MC-OCR test KHÔNG chạy lại). Chạy lại test CORD 1 lần với v6.
+2026-11-28T02:23:36.437516 tag=TEST_cord_v6 model=None modes=check,vote runs=3
+2026-11-28T02:23:36.450560 tag=TEST_cordhard_v6 model=None modes=check,vote runs=3
+2026-11-28T02:41:56+07:00 CẤU HÌNH CUỐI v7: NO_ITEMS phải xác nhận (sửa hồi quy v5 thấy trên test CORD ảnh mờ) + ADJ_UNPRINTED. Chạy 1 lần trên cả 3 bộ test.
+2026-11-28T02:41:57.546645 tag=TEST_cordhard_v7 model=None modes=check,vote runs=3
+2026-11-28T02:41:57.554679 tag=TEST_cord_v7 model=None modes=check,vote runs=3
+2026-11-28T02:41:57.555685 tag=TEST_mcocr_v7 model=None modes=check,vote runs=3

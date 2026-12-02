@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sửa hóa đơn</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1d2330;--mut:#667085;--line:#e3e6eb;--warn:#fff4d6;--warnb:#e8b100;--ok:#0f8a4b;--bad:#c0362c;--acc:#a50064}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1d2026;--fg:#e8eaee;--mut:#9aa3b2;--line:#2d313a;--warn:#3a3016;--warnb:#c99a00;--ok:#3bc27a;--bad:#ef6b5f;--acc:#ff5aa8}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font-size:20px;margin:4px 0 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+img{width:100%;border-radius:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+input{width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;font:inherit}
+input.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.unsure td{background:var(--warn)}tr.unsure td:first-child{border-left:3px solid var(--warnb)}
+.q{font-size:13px;color:var(--mut);margin-top:3px}
+.status{margin:12px 0;padding:10px 12px;border-radius:8px;border:1px solid var(--line)}
+.status.ok{color:var(--ok);border-color:var(--ok)}.status.bad{color:var(--bad);border-color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.5;cursor:default}
+.mut{color:var(--mut);font-size:13px}.wide{overflow-x:auto}
+</style>
+</head>
+<body><main>
+<h1>Đọc &amp; sửa hóa đơn</h1>
+<div class="card row">
+  <input type="file" id="file" accept="image/*" style="max-width:320px">
+  <button class="pri" id="go">Đọc hóa đơn</button>
+  <span class="mut" id="info"></span>
+</div>
+<div class="grid" style="margin-top:16px" id="body" hidden>
+  <div class="card"><img id="img" alt="Ảnh hóa đơn"></div>
+  <div class="card">
+    <div class="wide"><table>
+      <thead><tr><th style="width:44%">Món</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th><th></th></tr></thead>
+      <tbody id="items"></tbody>
+    </table></div>
+    <div class="row" style="margin-top:8px"><button id="addItem">+ Thêm dòng</button></div>
+    <table style="margin-top:12px"><tbody>
+      <tr><td>Tạm tính</td><td><input class="num" id="subtotal" placeholder="(không in)"></td></tr>
+    </tbody><tbody id="adjs"></tbody><tbody>
+      <tr><td><b>Tổng phải trả</b></td><td><input class="num" id="total"></td></tr>
+    </tbody></table>
+    <div class="row" style="margin-top:8px"><button id="addAdj">+ Giảm giá / phí / thuế</button></div>
+    <div class="status" id="status"></div>
+    <div class="row"><button class="pri" id="confirm">Xác nhận đúng</button><span class="mut" id="saved"></span></div>
+  </div>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let R = null, file = null, timer = null;
+const KINDS = {discount: "Giảm giá", service: "Phí phục vụ", tax: "Thuế", other: "Khác"};
+const fmt = v => v == null || v === "" ? "" : Number(v).toLocaleString("vi-VN");
+const num = s => { s = String(s).trim(); if (!s) return null; const neg = s.startsWith("-"); const d = s.replace(/\D/g, ""); return d ? (neg ? -1 : 1) * parseInt(d, 10) : null; };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+$("go").onclick = async () => {
+  file = $("file").files[0]; if (!file) return;
+  $("info").textContent = "Đang đọc…"; $("go").disabled = true;
+  const fd = new FormData(); fd.append("image", file); fd.append("mode", "vote");
+  try {
+    const res = await fetch("/read", {method: "POST", body: fd});
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.detail || res.status);
+    $("img").src = URL.createObjectURL(file);
+    R = j.receipt; render(j);
+    $("info").textContent = `${j.latency_s}s · ${j.usage.calls} lần gọi model${j.cached ? " · (cache)" : ""}`;
+    $("body").hidden = false;
+  } catch (e) { $("info").textContent = "Lỗi: " + e.message; }
+  $("go").disabled = false;
+};
+
+function questions(j) {
+  const q = {};
+  for (const is of j.issues || []) for (const i of is.lines || []) (q[i] ||= []).push(is.message);
+  return q;
+}
+
+function render(j) {
+  const q = questions(j), unsure = new Set(j.uncertain_lines || []);
+  $("items").innerHTML = R.items.map((it, i) => `
+    <tr class="${unsure.has(i) ? "unsure" : ""}" data-i="${i}">
+      <td><input data-k="name" value="${esc(it.name)}">${unsure.has(i) ? `<div class="q">Dòng này đọc chưa chắc. Kiểm tra lại số trên ảnh.${q[i] ? "<br>" + esc(q[i].join(" · ")) : ""}</div>` : ""}</td>
+      <td><input class="num" data-k="qty" value="${it.qty}"></td>
+      <td><input class="num" data-k="unit_price" value="${fmt(it.unit_price)}"></td>
+      <td><input class="num" data-k="line_total" value="${fmt(it.line_total)}"></td>
+      <td><button data-del="${i}" title="Xóa dòng">×</button></td>
+    </tr>`).join("");
+  $("adjs").innerHTML = R.adjustments.map((a, j) => `
+    <tr data-j="${j}"><td><input data-k="label" value="${esc(a.label)}"><select data-k="kind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${k === a.kind ? "selected" : ""}>${v}</option>`).join("")}</select></td>
+    <td><input class="num" data-k="amount" value="${fmt(a.amount)}"></td></tr>`).join("");
+  $("subtotal").value = fmt(R.subtotal); $("total").value = fmt(R.total);
+  const tf = (j.uncertain_fields || []).filter(f => f === "total" || f === "subtotal");
+  for (const f of ["subtotal", "total"]) $(f).parentElement.parentElement.className = tf.includes(f) ? "unsure" : "";
+  showStatus(j);
+}
+
+function showStatus(j) {
+  const s = $("status");
+  const bad = (j.issues || []).filter(i => !["LINE_MATH_MINOR", "ROUNDING", "ADJ_PCT_MINOR"].includes(i.code));
+  if (j.consistent) { s.className = "status ok"; s.textContent = "Các phép cộng khớp."; }
+  else { s.className = "status bad"; s.innerHTML = "Cần kiểm tra:<br>" + bad.map(i => "• " + esc(i.message)).join("<br>"); }
+}
+
+function collect() {
+  R.items = [...$("items").querySelectorAll("tr")].map(tr => {
+    const g = k => tr.querySelector(`[data-k=${k}]`).value;
+    return {name: g("name"), qty: parseFloat(String(g("qty")).replace(",", ".")) || 1, unit_price: num(g("unit_price")), line_total: num(g("line_total")) ?? 0};
+  });
+  R.adjustments = [...$("adjs").querySelectorAll("tr")].map(tr => {
+    const g = k => tr.querySelector(`[data-k=${k}]`).value;
+    return {label: g("label"), kind: g("kind"), amount: num(g("amount")) ?? 0};
+  });
+  R.subtotal = num($("subtotal").value); R.total = num($("total").value) ?? 0;
+}
+
+async function recheck() {
+  collect();
+  const res = await fetch("/check", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(R)});
+  if (!res.ok) return;
+  const j = await res.json(); R = j.receipt;
+  const unsure = new Set(j.uncertain_lines);
+  $("items").querySelectorAll("tr").forEach((tr, i) => {
+    tr.classList.toggle("unsure", unsure.has(i));
+    if (!unsure.has(i)) tr.querySelector(".q")?.remove();
+  });
+  for (const f of ["subtotal", "total"]) $(f).parentElement.parentElement.className = j.uncertain_fields.includes(f) ? "unsure" : "";
+  showStatus(j); $("saved").textContent = "";
+}
+
+$("body").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(recheck, 400); });
+$("body").addEventListener("click", e => {
+  if (e.target.dataset.del !== undefined) { collect(); R.items.splice(+e.target.dataset.del, 1); render({consistent: false, issues: []}); recheck(); }
+});
+$("addItem").onclick = () => { collect(); R.items.push({name: "", qty: 1, unit_price: null, line_total: 0}); render({consistent: false, issues: []}); };
+$("addAdj").onclick = () => { collect(); R.adjustments.push({label: "", kind: "discount", amount: 0}); render({consistent: false, issues: []}); };
+$("confirm").onclick = async () => {
+  collect();
+  const fd = new FormData(); fd.append("image", file); fd.append("receipt", JSON.stringify(R));
+  const res = await fetch("/confirm", {method: "POST", body: fd});
+  $("saved").textContent = res.ok ? "Đã lưu làm dữ liệu đo." : "Lưu lỗi.";
+};
+</script>
+</body></html>

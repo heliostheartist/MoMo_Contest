@@ -28,6 +28,11 @@
 - [DS1: đọc hóa đơn](planning/team/ds1.md)
 - [DS2: hiểu cách chia và đánh giá](planning/team/ds2.md)
 
+## Đọc hóa đơn (DS1)
+
+- [Dịch vụ đọc hóa đơn và cách nối với backend](../reader/README.md)
+- [Kết quả đo trên ảnh thật](../reader/KET_QUA_DS1.md)
+
 ## API
 
 - [Đặc tả OpenAPI](../backend/src/docs/openapi.yaml)
