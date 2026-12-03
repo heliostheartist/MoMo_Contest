@@ -13,6 +13,7 @@ export const receiptsRouter = Router();
 receiptsRouter.post("/", validateReceipt, async (req, res, next) => {
   try {
     const receipt = await createReceipt(req.body);
+    console.info("Receipt created:", { id: receipt.id });
     res.status(201).json(receipt);
   } catch (err) {
     next(err);
@@ -38,7 +39,13 @@ receiptsRouter.get("/:id", async (req, res, next) => {
 // POST /api/receipts/:id/allocation/preview – tính tiền từ quy tắc do người dùng duyệt.
 receiptsRouter.post("/:id/allocation/preview", async (req, res, next) => {
   try {
-    const receipt = await getReceipt(req.params.id);
+    const requestedId = req.params.id;
+    const receipt = await getReceipt(requestedId);
+    console.info("Allocation preview receipt lookup:", {
+      requestedId,
+      found: Boolean(receipt),
+      receiptId: receipt?.id ?? null,
+    });
     if (!receipt) return res.status(404).json({ error: "not_found", message: "Không tìm thấy hóa đơn" });
     res.json(calculateAllocation(receipt, req.body));
   } catch (err) {
