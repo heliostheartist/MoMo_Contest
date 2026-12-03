@@ -130,7 +130,7 @@ def _vote(ask, full, trace):
 
 
 def read(image: bytes, mode="agent", model=None, max_rounds=2, zoom=True, enhance=False,
-         repair_model=None) -> ReadResult:
+         repair_model=None, caller=None) -> ReadResult:
     model = model or llm.default_model()
     repair_model = repair_model or model
     t0 = time.time()
@@ -142,7 +142,7 @@ def read(image: bytes, mode="agent", model=None, max_rounds=2, zoom=True, enhanc
     trace = []
 
     def ask(images, text, m=model):
-        data, u = llm.call(m, SYSTEM, images, text, SCHEMA)
+        data, u = (caller or llm.call)(m, SYSTEM, images, text, SCHEMA)
         for k in ("in", "out", "usd"):
             usage[k] += u[k]
         usage["calls"] += 1
