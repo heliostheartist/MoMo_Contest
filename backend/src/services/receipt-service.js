@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { crossCheck } from "../utils/cross-check.js";
-import { pool } from "../db.js";
+import { initializeDatabase, pool } from "../db.js";
 
 /**
  * Tạo hóa đơn mới.
  * Hệ thống sinh id và created_at, chạy kiểm tra chéo tự động.
  */
 export async function createReceipt(body) {
+  await initializeDatabase();
   const id = randomUUID();
   const created_at = new Date().toISOString();
 
@@ -63,6 +64,7 @@ export async function createReceipt(body) {
  * Đọc hóa đơn theo id.
  */
 export async function getReceipt(id) {
+  await initializeDatabase();
   const { rows } = await pool.query("SELECT data FROM receipts WHERE id = $1", [id]);
   return rows[0]?.data ?? null;
 }
@@ -71,6 +73,7 @@ export async function getReceipt(id) {
  * Liệt kê hóa đơn, phân trang.
  */
 export async function listReceipts({ limit = 20, offset = 0 }) {
+  await initializeDatabase();
   const [{ rows }, countResult] = await Promise.all([
     pool.query(
       "SELECT data FROM receipts ORDER BY created_at DESC LIMIT $1 OFFSET $2",

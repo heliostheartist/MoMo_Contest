@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { receiptsRouter } from "./routes/receipts.js";
 import { healthRouter } from "./routes/health.js";
 import { errorHandler } from "./middleware/error-handler.js";
-import { initializeDatabase } from "./db.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -20,8 +19,5 @@ app.use((_req, res) => {
   res.sendFile(join(__dirname, "../../frontend/public/index.html"));
 });
 app.use(errorHandler);
-
-// Initialize once per server process or serverless function instance.
-await initializeDatabase();
 
 export default app;
