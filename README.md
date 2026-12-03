@@ -2,6 +2,47 @@
 
 Tài liệu dự án được sắp xếp trong [`docs/`](docs/README.md). Bắt đầu từ [tổng quan sản phẩm](docs/product/overview.md).
 
+## Bài nộp: cách chạy, công nghệ, tài sản và công cụ đã dùng
+
+**Sản phẩm:** Trợ lý tiền chung, chủ đề Trợ lý AI (trợ lý thanh toán và tài chính). Người dùng: nhóm bạn, người ở chung, đồng nghiệp cần chia chi phí chung. Bản chạy trực tuyến: https://momo.103-110-33-52.sslip.io
+
+### Cách chạy
+
+- Toàn bộ ứng dụng (frontend, backend, bộ đọc hóa đơn) với PostgreSQL: `docker compose up --build`, mở `http://localhost:3000`. Đọc ảnh cần `ANTHROPIC_API_KEY` trong môi trường.
+- Riêng bộ đọc hóa đơn và bộ đo: [reader/README.md](reader/README.md). Kết quả đo: [reader/KET_QUA_DS1.md](reader/KET_QUA_DS1.md).
+- Triển khai VPS k3s: [deploy/k3s/README.md](deploy/k3s/README.md).
+- Agent chia, thu và đối soát (Gemini): [agent/README.md](agent/README.md).
+
+### Công nghệ
+
+| Phần | Công nghệ |
+|---|---|
+| Giao diện | HTML, CSS, JavaScript thuần (`frontend/public`) |
+| Backend | Node.js 22, Express 5, PostgreSQL 17 (thư viện `pg`) |
+| Bộ đọc hóa đơn | Python 3.12, FastAPI, Pydantic; mô hình thị giác Claude Haiku 5.5 qua Anthropic API (hoặc Claude CLI khi đo) |
+| Agent | Python, FastAPI, Gemini (Google GenAI SDK) |
+| Triển khai | Docker, k3s, Traefik, Let's Encrypt |
+
+### Thư viện mã nguồn mở
+
+- Node.js: express, cors, pg; ajv, ajv-formats (kiểm schema khi test).
+- Python: fastapi, uvicorn, pydantic, pillow, numpy, python-multipart, anthropic (SDK chính thức của Anthropic); pyarrow, jsonschema (công cụ đo và test của bộ đọc); xem thêm `agent/requirements.txt`.
+- Hạ tầng: Docker, PostgreSQL, k3s, Traefik.
+
+### Tài sản có sẵn
+
+- Bộ dữ liệu dùng để đo (không đưa vào repo, có lệnh tải lại trong `reader/README.md`):
+  - MC-OCR 2021 (Vu và cộng sự, RIVF 2021): ảnh từ `huggingface.co/datasets/wuiynosuy/Bill_dataset_vietnamese`, nhãn từ `huggingface.co/datasets/tqhuyen/MC_OCR2021`.
+  - CORD-v2 (Park và cộng sự, 2019), giấy phép CC-BY-4.0: `huggingface.co/datasets/naver-clova-ix/cord-v2`.
+- Không dùng mẫu giao diện, ảnh hay mã nguồn có sẵn nào khác ngoài các thư viện kể trên.
+
+### Công cụ AI đã dùng
+
+- **Claude Haiku 5.5** (Anthropic): mô hình thị giác trong sản phẩm, chép số trên ảnh hóa đơn.
+- **Gemini** (Google): mô hình trong `agent/`.
+- **Claude Code** (Anthropic): hỗ trợ viết mã nguồn, công cụ đo, tài liệu, slide và kịch bản video. Mọi số liệu trong tài liệu được đo bằng công cụ trong repo.
+- **ElevenLabs** (giọng đọc) và **Remotion** (dựng hình động): chỉ dùng cho video giới thiệu, không có trong sản phẩm.
+
 ## Quy tắc làm việc
 
 ### Đặt tên nhánh
