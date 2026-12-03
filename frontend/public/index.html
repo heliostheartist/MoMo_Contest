@@ -1,51 +1,83 @@
 <!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#a50064"><title>Trợ lý tiền chung</title>
-  <style>
-    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#231b22;background:#f7f3f6;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.wrap{max-width:820px;margin:auto;padding:28px 18px 60px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}h1{font-size:1.45rem;margin:0;color:#a50064}header a{color:#a50064}h2{font-size:1.15rem;margin:0 0 14px}.card{background:white;border:1px solid #eee5eb;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 3px 16px #3113260a}.muted{color:#70666d;font-size:.92rem;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}label{font-size:.9rem;font-weight:600}input,select{font:inherit;padding:10px 12px;border:1px solid #d8cdd4;border-radius:9px;min-width:0;width:100%}button{font:inherit;border:0;border-radius:9px;padding:11px 16px;background:#a50064;color:#fff;font-weight:650;cursor:pointer}button.secondary{background:#f6e8f0;color:#8f0057}button:disabled{opacity:.55;cursor:wait}.row{display:flex;gap:10px;align-items:center}.item,.member{display:grid;grid-template-columns:1.5fr .55fr .9fr 1.4fr auto;gap:8px;align-items:center;margin:8px 0}.member{grid-template-columns:1fr 1fr auto}.small{font-size:.82rem}.danger{background:transparent;color:#a50064;padding:7px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.notice{background:#fff5df;border-radius:10px;padding:12px;color:#684d10;font-size:.9rem}.error{color:#a00032}.result{overflow:auto}.share{padding:12px 0;border-bottom:1px solid #eee}.share:last-child{border:0}.amount{font-weight:750;color:#a50064}.hidden{display:none}footer{text-align:center;color:#817780;font-size:.8rem;margin-top:24px}@media(max-width:560px){.wrap{padding:18px 12px}.card{padding:16px}.grid{grid-template-columns:1fr}.item{grid-template-columns:1.4fr .6fr 1fr}.item input{padding:9px 6px}.item .eaters{grid-column:1/3}.item .remove{grid-column:3;grid-row:2}}
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#FDDDEB">
+  <title>Trợ lý tiền chung</title>
+  <link rel="stylesheet" href="/fonts/be-vietnam-pro.css">
+  <link rel="stylesheet" href="/styles.css">
 </head>
-<body><main class="wrap">
-  <header><h1>🧾 Trợ lý tiền chung</h1><a href="/api/docs/">Tài liệu API</a></header>
-  <p class="muted">Nhập hóa đơn và thành viên để tính phần mỗi người. Phép tính chạy bằng số nguyên đồng; bạn kiểm tra kết quả trước khi chia sẻ.</p>
-  <section class="card"><h2>1. Hóa đơn</h2>
-    <div class="actions"><label class="secondary" style="display:inline-flex;align-items:center;border-radius:9px;padding:11px 16px;cursor:pointer" for="receipt-image">📷 Chụp bill / tải ảnh lên</label><input id="receipt-image" type="file" accept="image/*" capture="environment" hidden><button class="secondary" id="load-sample" type="button">Dùng hóa đơn mẫu</button></div>
-    <p class="muted small">Chụp bill hoặc chọn ảnh từ máy. Hệ thống sẽ đọc các món và số tiền để bạn kiểm tra trước khi chia.</p><p id="read-status" class="muted small" role="status" aria-live="polite"></p>
-    <div class="field"><label for="restaurant">Tên quán (không bắt buộc)</label><input id="restaurant" placeholder="Ví dụ: Quán ăn" maxlength="120"></div>
-    <div id="items"></div><button class="secondary" id="add-item" type="button">＋ Thêm món</button>
-    <div class="grid"><div class="field"><label for="discount">Giảm giá (đồng)</label><input id="discount" type="number" min="0" step="1" value="0"></div><div class="field"><label for="service">Phí phục vụ (đồng)</label><input id="service" type="number" min="0" step="1" value="0"></div><div class="field"><label for="tax">Thuế (đồng)</label><input id="tax" type="number" min="0" step="1" value="0"></div><div class="field"><label for="printed">Tổng in trên hóa đơn (không bắt buộc)</label><input id="printed" type="number" min="0" step="1" placeholder="Tự tính nếu để trống"></div></div>
-  </section>
-  <section class="card"><h2>2. Thành viên</h2><p class="muted small">Ở mỗi món, nhập tên người ăn, phân cách bằng dấu phẩy. Để trống thì chia món đó cho tất cả thành viên.</p><div id="members"></div><button class="secondary" id="add-member" type="button">＋ Thêm thành viên</button><div class="field"><label for="extra">Chia phí, thuế và giảm giá</label><select id="extra"><option value="proportional">Theo tỷ lệ món mỗi người</option><option value="equal">Chia đều</option></select></div></section>
-  <div class="notice">Nếu dịch vụ đọc ảnh không khả dụng, bạn vẫn có thể nhập món thủ công. Nếu API hoặc mạng lỗi, ứng dụng tính dự phòng trên trình duyệt; kết quả chỉ lưu trên thiết bị hiện tại. Link chia tiền và thanh toán VietQR cần tích hợp tiếp.</div>
-  <div class="actions"><button id="calculate">Tính và lưu hóa đơn</button><span id="status" class="muted" role="status" aria-live="polite"></span></div>
-  <section id="result" class="card hidden" aria-live="polite"></section><footer>MoMo Tech Contest 2026 · Không lưu ảnh hóa đơn</footer>
-</main>
-<template id="item-template"><div class="item"><input class="name" aria-label="Tên món" placeholder="Tên món"><input class="qty" aria-label="Số lượng" type="number" min="1" step="1" value="1"><input class="price" aria-label="Đơn giá (đồng)" type="number" min="0" step="1" placeholder="Đơn giá"><input class="eaters" aria-label="Người ăn, tên phân cách bằng dấu phẩy" placeholder="Người ăn (tùy chọn)"><button class="danger remove" type="button" aria-label="Xóa món">×</button></div></template>
-<template id="member-template"><div class="member"><input class="name" aria-label="Tên thành viên" placeholder="Tên thành viên"><input class="prepaid" aria-label="Đã ứng trước (đồng)" type="number" min="0" step="1" value="0"><button class="danger remove" type="button" aria-label="Xóa thành viên">×</button></div></template>
-<script>
-const $=s=>document.querySelector(s), fmt=n=>new Intl.NumberFormat('vi-VN').format(n)+' ₫';
-function addRow(template,target){const node=$(template).content.firstElementChild.cloneNode(true);node.querySelector('.remove').onclick=()=>node.remove();$(target).append(node);return node}
-$('#add-item').onclick=()=>addRow('#item-template','#items');$('#add-member').onclick=()=>addRow('#member-template','#members');
-addRow('#item-template','#items');addRow('#member-template','#members');addRow('#member-template','#members');
-const sample={restaurant_name:'Quán Phở Hà Nội',items:[{name:'Phở bò tái',quantity:2,unit_price:55000,amount:110000},{name:'Phở bò chín',quantity:1,unit_price:55000,amount:55000},{name:'Gỏi cuốn',quantity:2,unit_price:30000,amount:60000},{name:'Bia Sài Gòn',quantity:3,unit_price:25000,amount:75000},{name:'Nước ngọt',quantity:1,unit_price:15000,amount:15000}],subtotal:315000,discount:30000,service_charge:15750,tax:33075,total:333825,total_printed:333825};
-function loadReceipt(data){if(!data||!Array.isArray(data.items)||!data.items.length)throw Error('Hóa đơn mẫu không có món');$('#restaurant').value=data.restaurant_name||'';$('#items').replaceChildren();for(const item of data.items){const row=addRow('#item-template','#items');row.querySelector('.name').value=item.name||'';row.querySelector('.qty').value=item.quantity??1;row.querySelector('.price').value=item.unit_price??item.amount??0}$('#discount').value=data.discount??0;$('#service').value=data.service_charge??0;$('#tax').value=data.tax??0;$('#printed').value=data.total_printed??data.total??''}
-$('#load-sample').onclick=()=>{loadReceipt(sample);$('#status').textContent='Đã nạp hóa đơn mẫu; bạn có thể sửa món và giá.'};
-$('#receipt-image').onchange=async e=>{const file=e.target.files[0],status=$('#read-status');if(!file)return;status.className='muted small';status.textContent='Đang đọc ảnh hóa đơn…';try{const data=new FormData();data.append('image',file,file.name);data.append('mode','vote');const response=await fetch('/api/read',{method:'POST',body:data});const result=await response.json();if(!response.ok)throw Error(result.detail||result.message||result.error||'Không đọc được ảnh');const receipt=result.receipt_team;if(!receipt?.items?.length)throw Error('AI chưa trích xuất được nội dung hóa đơn');$('#restaurant').value=receipt.restaurant_name||'';$('#items').replaceChildren();for(const item of receipt.items){const row=addRow('#item-template','#items');row.querySelector('.name').value=item.name;row.querySelector('.qty').value=1;row.querySelector('.price').value=item.amount}$('#discount').value=receipt.discount||0;$('#service').value=receipt.service_charge||0;$('#tax').value=receipt.tax||0;$('#printed').value=receipt.total_printed??receipt.total??'';status.textContent=(receipt.ready?'Đã đọc xong.':'Đã đọc ảnh; có mục cần bạn kiểm tra. ')+(receipt.issues||[]).join(' ');status.className=receipt.ready?'muted small':'error'}catch(err){status.className='error';status.textContent=err.message||'Không đọc được ảnh'}e.target.value=''};
-function integer(el,label,{min=0,optional=false}={}){if(optional&&!el.value.trim())return null;const n=Number(el.value);if(!Number.isSafeInteger(n)||n<min)throw Error(label+' phải là số nguyên '+(min?'≥ '+min:'không âm'));return n}
-function allocate(total,weights){const sum=weights.reduce((a,x)=>a+x.weight,0);if(!sum)return weights.map(()=>0);const a=weights.map((x,i)=>({i,base:Math.floor(total*x.weight/sum),rem:(total*x.weight)%sum,key:x.key.normalize('NFKC').trim().toLocaleLowerCase('vi')}));let rest=total-a.reduce((s,x)=>s+x.base,0);[...a].sort((x,y)=>y.rem-x.rem||x.key.localeCompare(y.key,'vi')).slice(0,rest).forEach(x=>a[x.i].base++);return a.map(x=>x.base)}
-function localAllocation(receipt,members,equalExtra){const detail=members.map(()=>[]);for(const item of receipt.items){const selected=members.map((m,i)=>({m,i})).filter(({m})=>!item.share_names.length||item.share_names.some(n=>n.normalize('NFKC').trim().toLocaleLowerCase('vi')===m.name.normalize('NFKC').trim().toLocaleLowerCase('vi')));const parts=allocate(item.amount,selected.map(({m})=>({weight:1,key:m.name})));parts.forEach((amount,j)=>detail[selected[j].i].push({item_index:item.index,item_name:item.name,amount}))}const totals=detail.map(rows=>rows.reduce((a,x)=>a+x.amount,0)),extra=(amount)=>allocate(amount,members.map((m,i)=>({weight:equalExtra?1:totals[i],key:m.name})));const discounts=extra(receipt.discount||0),services=extra(receipt.service_charge||0),taxes=extra(receipt.tax||0);return{shares:members.map((m,i)=>{const gross=totals[i]-discounts[i]+services[i]+taxes[i];return{member_name:m.name,items_detail:detail[i],items_total:totals[i],discount_share:discounts[i],service_charge_share:services[i],tax_share:taxes[i],gross,prepaid:m.prepaid||0,net:gross-(m.prepaid||0)}})}}
-$('#calculate').onclick=async()=>{const btn=$('#calculate'),status=$('#status'),result=$('#result');btn.disabled=true;status.className='muted';status.textContent='Đang tính…';result.classList.add('hidden');try{
- const itemNodes=[...document.querySelectorAll('#items .item')],memberNodes=[...document.querySelectorAll('#members .member')];
- const items=itemNodes.map((n,i)=>{const name=n.querySelector('.name').value.trim();if(!name)throw Error(`Nhập tên món thứ ${i+1}`);const quantity=integer(n.querySelector('.qty'),'Số lượng',{min:1}),unit_price=integer(n.querySelector('.price'),'Đơn giá'),share_names=n.querySelector('.eaters').value.split(',').map(x=>x.trim()).filter(Boolean);return{name,quantity,unit_price,amount:quantity*unit_price,share_names}});
- if(!items.length)throw Error('Thêm ít nhất một món');if(items.some(x=>!Number.isSafeInteger(x.amount)))throw Error('Thành tiền vượt giới hạn số an toàn');
- const members=memberNodes.map((n,i)=>{const name=n.querySelector('.name').value.trim();if(!name)throw Error(`Nhập tên thành viên thứ ${i+1}`);return{name,prepaid:integer(n.querySelector('.prepaid'),'Tiền ứng trước')}});if(members.length<2)throw Error('Cần ít nhất hai thành viên');if(new Set(members.map(m=>m.name.normalize('NFKC').trim().toLocaleLowerCase('vi'))).size!==members.length)throw Error('Tên thành viên không được trùng');
- const subtotal=items.reduce((s,x)=>s+x.amount,0),discount=integer($('#discount'),'Giảm giá'),service_charge=integer($('#service'),'Phí phục vụ'),tax=integer($('#tax'),'Thuế'),total=subtotal-discount+service_charge+tax;if(total<0||discount>subtotal)throw Error('Giảm giá hoặc tổng hóa đơn không hợp lệ');
- const input={restaurant_name:$('#restaurant').value.trim()||null,items,subtotal,discount,service_charge,tax,total,total_printed:integer($('#printed'),'Tổng in trên hóa đơn',{optional:true})};let receipt={...input,id:'local-'+crypto.randomUUID(),items:items.map((x,i)=>({...x,index:i+1}))},allocation,online=false;
- for(const item of items){const normalizedNames=item.share_names.map(n=>n.normalize('NFKC').trim().toLocaleLowerCase('vi'));if(normalizedNames.some(name=>!members.some(m=>m.name.normalize('NFKC').trim().toLocaleLowerCase('vi')===name)))throw Error(`Tên người ăn không khớp danh sách thành viên ở món ${item.name}`);if(new Set(normalizedNames).size!==normalizedNames.length)throw Error(`Tên người ăn bị lặp ở món ${item.name}`)}
- try{const apiInput={...input,items:items.map(({share_names,...item})=>item)};const create=await fetch('/api/receipts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(apiInput)});if(!create.ok)throw Error();const saved=await create.json();const rule={members,rules:saved.items.map((item,i)=>({item_index:item.index,type:'equal',shares:(items[i].share_names.length?members.filter(m=>items[i].share_names.some(n=>n.normalize('NFKC').trim().toLocaleLowerCase('vi')===m.name.normalize('NFKC').trim().toLocaleLowerCase('vi'))):members).map(m=>({member_name:m.name}))})),extra_charges_split:$('#extra').value};const response=await fetch(`/api/receipts/${saved.id}/allocation/preview`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(rule)});if(!response.ok)throw Error();receipt=saved;allocation=await response.json();online=true}catch{allocation=localAllocation(receipt,members,$('#extra').value==='equal');try{localStorage.setItem('momo-demo-'+receipt.id,JSON.stringify({receipt,allocation}))}catch{}}
- result.innerHTML=`<h2>3. Kết quả chia</h2><p class="muted">${escapeHtml(receipt.restaurant_name||'Hóa đơn')} · Tổng ${fmt(receipt.total)}</p>${allocation.shares.map(s=>`<div class="share"><strong>${escapeHtml(s.member_name)}</strong> <span class="amount">${fmt(s.gross)}</span><div class="muted small">Phần món ${fmt(s.items_total)} · giảm ${fmt(s.discount_share)} · phí/thuế ${fmt(s.service_charge_share+s.tax_share)}${s.prepaid?` · đã ứng ${fmt(s.prepaid)} · còn ${fmt(s.net)}`:''}</div></div>`).join('')}<p class="muted small">${online?'Đã lưu trên máy chủ. Mã hóa đơn: '+escapeHtml(receipt.id):'Chế độ dự phòng trên thiết bị này; cần máy chủ để chia sẻ kết quả.'}</p>`;result.classList.remove('hidden');status.textContent=online?'Đã tính và lưu hóa đơn. Mỗi món đang chia đều.':'API chưa kết nối; đã tính tại trình duyệt và lưu cục bộ.';result.scrollIntoView({behavior:'smooth',block:'start'});
- }catch(e){status.className='error';status.textContent=e.message||'Có lỗi xảy ra'}finally{btn.disabled=false}};
-function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-</script></body></html>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.4-2h6.8l1.4 2h1.7A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.6"/></symbol>
+</svg>
+<div class="app">
+  <header class="top">
+    <a class="circle" href="/" aria-label="Quay lại"><svg class="ico"><use href="#i-back"/></svg></a>
+    <h1>Chia hóa đơn</h1>
+    <span class="pill"><a href="/api/docs/" aria-label="Tài liệu API"><svg class="ico"><use href="#i-doc"/></svg></a><i></i><a href="/" aria-label="Trang chủ"><svg class="ico"><use href="#i-home"/></svg></a></span>
+  </header>
+  <main>
+    <section class="card">
+      <h2 class="h"><span class="l"><span class="num">1</span>Hóa đơn</span><button class="link" id="load-sample" type="button">Dùng hóa đơn mẫu</button></h2>
+      <div class="tiles">
+        <label class="tile p" for="receipt-image"><span class="ic"><svg class="ico"><use href="#i-cam"/></svg></span><span class="t">Chụp hóa đơn</span><svg class="ico s"><use href="#i-chev"/></svg></label>
+        <label class="tile b" for="receipt-gallery"><span class="ic"><svg class="ico"><use href="#i-img"/></svg></span><span class="t">Chọn từ thư viện</span><svg class="ico s"><use href="#i-chev"/></svg></label>
+      </div>
+      <input id="receipt-image" type="file" accept="image/*" capture="environment" hidden>
+      <input id="receipt-gallery" type="file" accept="image/*" hidden>
+      <div class="pad"><p id="read-status" class="chip" role="status" aria-live="polite"></p></div>
+      <div class="field"><label for="restaurant">Tên quán</label><input id="restaurant" placeholder="Không bắt buộc" maxlength="120"></div>
+      <div id="items"></div>
+      <div class="addrow"><button class="link" id="add-item" type="button"><svg class="ico s"><use href="#i-plus"/></svg>Thêm món</button></div>
+      <div class="sum">
+        <div class="r"><span>Giảm giá</span><input id="discount" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+        <div class="r"><span>Phí phục vụ</span><input id="service" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+        <div class="r"><span>Thuế</span><input id="tax" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+        <div class="r"><span>Tổng in trên bill</span><input id="printed" type="number" min="0" step="1" placeholder="Tự tính" inputmode="numeric"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="h"><span class="l"><span class="num">2</span>Ai ăn gì, ai đã trả</span><button class="link" id="add-member" type="button"><svg class="ico s"><use href="#i-plus"/></svg>Thành viên</button></h2>
+      <div class="sug" aria-label="Gợi ý câu nói">
+        <button type="button" data-say="Trà chỉ An với Bình uống.">Trà chỉ An với Bình uống</button>
+        <button type="button" data-say="An trả trước 100 nghìn.">An trả trước 100 nghìn</button>
+        <button type="button" data-say="Chi không ăn gỏi cuốn.">Chi không ăn gỏi cuốn</button>
+        <button type="button" data-say="Phí và thuế chia đều.">Phí và thuế chia đều</button>
+      </div>
+      <div class="voice">
+        <div class="say">
+          <svg class="ico sp"><use href="#i-spark"/></svg>
+          <textarea id="rule-text" rows="2" placeholder="Nói hoặc gõ cách chia, ví dụ: An, Bình, Chi. Trà chỉ An với Bình uống, An trả trước 100 nghìn"></textarea>
+          <button class="mic" id="mic" type="button" aria-label="Nói cách chia">Nói<svg class="ico s"><use href="#i-mic"/></svg></button>
+        </div>
+        <div class="apply"><button class="btn2" id="apply-rule" type="button">Áp dụng vào hóa đơn</button></div>
+        <p id="rule-status" class="chip" role="status" aria-live="polite"></p>
+      </div>
+      <div id="members"></div>
+      <div class="opt"><span>Phí, thuế, giảm giá</span><select id="extra"><option value="proportional">Theo phần ăn</option><option value="equal">Chia đều</option></select></div>
+      <p class="note">Món không ghi người ăn sẽ chia cho cả nhóm.</p>
+    </section>
+
+    <section id="result" class="card hidden" aria-live="polite"></section>
+    
+  </main>
+  <span id="status" class="muted" role="status" aria-live="polite"></span>
+  <div class="bar"><div class="t"><span>Tổng thanh toán</span><b id="total-view">0 đ</b></div><button id="calculate" class="off">Chia tiền</button></div>
+</div>
+<template id="item-template"><div class="item"><div class="r1"><input class="name" aria-label="Tên món" placeholder="Tên món"><span class="line">0 đ</span><button class="remove" type="button" aria-label="Xóa món"><svg class="ico s"><use href="#i-x"/></svg></button></div><div class="r2"><input class="qty" aria-label="Số lượng" type="number" min="1" step="1" value="1" inputmode="numeric"><input class="price" aria-label="Đơn giá (đồng)" type="number" min="0" step="1" placeholder="Đơn giá" inputmode="numeric"><input class="eaters" aria-label="Người ăn, tên phân cách bằng dấu phẩy" placeholder="Người ăn: cả nhóm"></div></div></template>
+<template id="member-template"><div class="member"><span class="av">?</span><input class="name" aria-label="Tên thành viên" placeholder="Tên thành viên"><span class="paid"><small>Đã trả</small><input class="prepaid" aria-label="Đã trả trước (đồng)" type="number" min="0" step="1" value="0" inputmode="numeric"></span><button class="remove" type="button" aria-label="Xóa thành viên"><svg class="ico s"><use href="#i-x"/></svg></button></div></template>
+<script src="/app.js" defer></script></body></html>

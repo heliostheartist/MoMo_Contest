@@ -1,9 +1,9 @@
-"""Bản chuyển sang schema nhóm phải qua schemas/receipt.schema.json và các luật của backend/src/middleware/validate.js."""
+"""The team-schema export must pass schemas/receipt.schema.json and the rules of backend/src/middleware/validate.js."""
 import json
 from pathlib import Path
 from jsonschema import Draft202012Validator
-from receipt.schema import Receipt
-from receipt.check import normalize, autofix
+from receipt.models import Receipt
+from receipt.repair import autofix, normalize
 from receipt.team import to_team
 
 SCHEMA = json.loads((Path(__file__).resolve().parents[2] / "schemas" / "receipt.schema.json").read_text(encoding="utf-8"))
@@ -11,7 +11,7 @@ V = Draft202012Validator(SCHEMA)
 
 
 def backend_ok(t):
-    """Như validate.js: subtotal = tổng amount, total = subtotal - discount + service + tax."""
+    """Mirrors validate.js: subtotal = sum of amounts, total = subtotal - discount + service + tax."""
     s = sum(i["amount"] for i in t["items"])
     exp = s - (t["discount"] or 0) + (t["service_charge"] or 0) + (t["tax"] or 0)
     return t["subtotal"] == s and t["total"] == exp and (t["discount"] or 0) <= s

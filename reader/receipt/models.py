@@ -1,5 +1,6 @@
-"""Schema chung cho hóa đơn. Mọi số tiền là số nguyên đồng (VND)."""
+"""Domain models. All money amounts are integer Vietnamese dong."""
 from typing import Literal, Optional
+
 from pydantic import BaseModel
 
 
@@ -13,7 +14,7 @@ class Item(BaseModel):
 class Adjustment(BaseModel):
     label: str
     kind: Literal["discount", "service", "tax", "other"]
-    amount: int  # giảm giá là số âm
+    amount: int  # signed: discounts are negative
 
 
 class Receipt(BaseModel):
@@ -22,8 +23,8 @@ class Receipt(BaseModel):
     items: list[Item]
     subtotal: Optional[int] = None
     adjustments: list[Adjustment] = []
-    discount_total: Optional[int] = None  # dòng "Tổng tiền đã giảm" in trên bill (nếu có)
-    total: int  # số phải trả, không phải tiền khách đưa hay tiền thối
+    discount_total: Optional[int] = None  # printed "total discount" line, when present
+    total: int  # amount payable; not the cash handed over or the change
 
 
 class Issue(BaseModel):

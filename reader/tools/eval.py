@@ -1,7 +1,7 @@
-"""Đo bộ đọc hóa đơn trên bộ có đáp án, chạy song song.
+"""Benchmarks the receipt reader on a labelled set, in parallel.
 
 python tools/eval.py --data data/mcocr --split dev --runs 3 --tag thu
-python tools/eval.py --data data/mcocr --split test --runs 3 --tag final --unlock-test   # chỉ chạy khi chốt
+python tools/eval.py --data data/mcocr --split test --runs 3 --tag final --unlock-test   # run only for the final measurement
 """
 import argparse, hashlib, json, statistics as st, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from receipt.reader import read
-from receipt.schema import Receipt, ReadResult
+from receipt.models import Receipt, ReadResult
 
 
 def score(gt: Receipt, res, flag_on=True):
@@ -19,17 +19,17 @@ def score(gt: Receipt, res, flag_on=True):
     if p is None:
         return dict(parsed=False, money_ok=False, total_ok=False, lines_ok=False, adj_ok=False,
                     flagged=flag_on, n_line_err=len(gt.items))
-    # dòng 0đ (topping miễn phí, thành phần combo) không ảnh hưởng chia tiền -> bỏ qua cả hai phía
+    # Zero-amount lines (free toppings, combo components) do not affect the split: ignored on both sides.
     gl = sorted(i.line_total for i in gt.items if i.line_total)
     pl = sorted(i.line_total for i in p.items if i.line_total)
     miss = list(gl)
     for v in pl:
         if v in miss:
             miss.remove(v)
-    d = dict(parsed=True, total_ok=p.total == gt.total, lines_ok=gl == pl or not gt.items,  # MC-OCR chỉ có nhãn tổng
+    d = dict(parsed=True, total_ok=p.total == gt.total, lines_ok=gl == pl or not gt.items,  # MC-OCR labels only carry the total
              adj_ok=sorted(a.amount for a in gt.adjustments) == sorted(a.amount for a in p.adjustments),
              n_line_err=len(miss) + max(0, len(pl) - len(gl)), flagged=flag_on and not res.consistent)
-    d["money_ok"] = d["total_ok"] and d["lines_ok"]  # đủ để chia tiền; adj_ok đo riêng
+    d["money_ok"] = d["total_ok"] and d["lines_ok"]  # enough to split the bill; adj_ok is measured separately
     return d
 
 
@@ -60,7 +60,7 @@ def summarize(rows):
 
 
 def _ms(v):
-    v = [x for x in v if x == x]  # bỏ NaN (nhóm không có mẫu)
+    v = [x for x in v if x == x]  # drop NaN (groups without samples)
     return (st.mean(v), st.pstdev(v) if len(v) > 1 else 0) if v else (float("nan"), 0)
 
 

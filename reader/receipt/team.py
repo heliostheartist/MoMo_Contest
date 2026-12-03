@@ -1,68 +1,83 @@
-"""Chuyển kết quả đọc sang schemas/receipt.schema.json của nhóm (phần ghi được, không có id/created_at).
+"""Maps a read receipt onto the team's `schemas/receipt.schema.json` (writable part, no id or created_at).
 
-Backend (validate.js) đòi: quantity nguyên >= 1, ít nhất 1 món, subtotal = tổng amount,
-total = subtotal - discount + service_charge + tax. Bill chưa khớp trả ready=False để người dùng sửa trước.
+The backend (validate.js) requires an integer quantity >= 1, at least one item, subtotal == sum of amounts and
+total == subtotal - discount + service_charge + tax. A receipt that does not balance is returned with ready=False so
+the user fixes it first.
 """
-from .schema import ReadResult, Receipt
 from .check import check, is_money_ok, uncertain
+from .messages import msg, vnd
+from .models import Adjustment, Issue, ReadResult, Receipt
 
 
-def _vnd(v):
-    return f"{v:,}".replace(",", ".")
+def _issue_notes_by_line(issues: list[Issue]) -> dict[int, list[str]]:
+    notes: dict[int, list[str]] = {}
+    for issue in issues:
+        for line in issue.lines:
+            notes.setdefault(line, []).append(issue.message)
+    return notes
 
 
-def to_team(r: Receipt, issues=None) -> dict:
-    issues = check(r) if issues is None else issues
-    unsure, _ = uncertain(issues)
-    why = {}
-    for i in issues:
-        for k in i.lines:
-            why.setdefault(k, []).append(i.message)
-
-    items = []
-    for k, it in enumerate(r.items):
-        note = None
-        q, up = it.qty, it.unit_price
-        if not float(q).is_integer() or q < 1 or up is None:  # hàng cân ký / không in đơn giá
-            if up is not None:
-                note = f"{f'{q:g}'.replace('.', ',')} x {_vnd(up)}"
-            q, up = 1, it.line_total
-        elif round(q) * up != it.line_total:
-            note = f"In {round(q)} x {_vnd(up)} nhưng thành tiền {_vnd(it.line_total)}"
-        if k in why:
-            note = "; ".join(filter(None, [note] + why[k]))
-        items.append(dict(index=k + 1, name=it.name.strip() or f"Dòng {k + 1}", quantity=int(round(q)),
-                          unit_price=max(0, up), amount=max(0, it.line_total),
-                          confidence="low" if k in unsure else "high", note=note))
-    if not items:  # phiếu cà thẻ: không có món, chỉ có tổng
-        items = [dict(index=1, name="Tổng hóa đơn (không có danh sách món)", quantity=1, unit_price=r.total,
-                      amount=r.total, confidence="low", note="Hóa đơn không in món; cần người dùng xác nhận tổng")]
-
-    sub = sum(i["amount"] for i in items)
-    # Schema chung chỉ có discount / service_charge / tax: "khác" (làm tròn, phụ thu) gộp theo dấu
-    disc = -sum(a.amount for a in r.adjustments if a.kind == "discount" or (a.kind == "other" and a.amount < 0))
-    svc = sum(a.amount for a in r.adjustments if a.kind == "service" or (a.kind == "other" and a.amount > 0))
-    tax = sum(a.amount for a in r.adjustments if a.kind == "tax")
-    gap = r.total - (sub - disc + svc + tax)  # phần làm tròn còn lại (lỗi nhẹ ROUNDING)
-    if gap < 0:
-        disc -= gap
-    elif gap > 0:
-        svc += gap
-    ready = is_money_ok(issues) and r.items != [] and disc <= sub and min(disc, svc, tax) >= 0
+def _item_to_team(index: int, item, flagged: set[int], issue_notes: dict[int, list[str]]) -> dict:
+    qty, unit_price, note = item.qty, item.unit_price, None
+    if not float(qty).is_integer() or qty < 1 or unit_price is None:
+        # Weighed goods or no printed unit price: the schema needs an integer quantity, so keep 1 x line total.
+        if unit_price is not None:
+            note = msg("TEAM_WEIGHED_NOTE", qty=f"{qty:g}".replace(".", ","), unit_price=vnd(unit_price))
+        qty, unit_price = 1, item.line_total
+    elif round(qty) * unit_price != item.line_total:
+        note = msg("TEAM_LINE_MISMATCH_NOTE", qty=round(qty), unit_price=vnd(unit_price), line_total=vnd(item.line_total))
+    if index in issue_notes:
+        note = "; ".join(filter(None, [note] + issue_notes[index]))
     return dict(
-        restaurant_name=r.merchant,
-        currency="VND",
-        items=items,
-        subtotal=sub,
-        discount=disc or None,
-        service_charge=svc or None,
-        tax=tax or None,
-        total=sub - max(disc, 0) + max(svc, 0) + max(tax, 0) if ready else r.total,
-        total_printed=r.total,
-        ready=ready,  # True: gửi thẳng POST /api/receipts; False: mở trang sửa, hỏi các dòng confidence=low
-        issues=[i.message for i in issues],
+        index=index + 1,
+        name=item.name.strip() or msg("TEAM_FALLBACK_LINE_NAME", n=index + 1),
+        quantity=int(round(qty)),
+        unit_price=max(0, unit_price),
+        amount=max(0, item.line_total),
+        confidence="low" if index in flagged else "high",
+        note=note,
     )
 
 
-def from_result(res: ReadResult) -> dict | None:
-    return to_team(res.receipt, res.issues) if res.receipt is not None else None
+def _team_charges(adjustments: list[Adjustment]) -> tuple[int, int, int]:
+    """The shared schema has only discount, service_charge and tax: "other" lines (rounding, surcharges) fold in by sign."""
+    discount = -sum(a.amount for a in adjustments if a.kind == "discount" or (a.kind == "other" and a.amount < 0))
+    service = sum(a.amount for a in adjustments if a.kind == "service" or (a.kind == "other" and a.amount > 0))
+    tax = sum(a.amount for a in adjustments if a.kind == "tax")
+    return discount, service, tax
+
+
+def to_team(receipt: Receipt, issues: list[Issue] | None = None) -> dict:
+    issues = check(receipt) if issues is None else issues
+    flagged = set(uncertain(issues)[0])
+    notes = _issue_notes_by_line(issues)
+    items = [_item_to_team(i, item, flagged, notes) for i, item in enumerate(receipt.items)]
+    if not items:  # card slip: only a total
+        items = [dict(index=1, name=msg("TEAM_NO_ITEMS_NAME"), quantity=1, unit_price=receipt.total, amount=receipt.total,
+                      confidence="low", note=msg("TEAM_NO_ITEMS_NOTE"))]
+
+    subtotal = sum(item["amount"] for item in items)
+    discount, service, tax = _team_charges(receipt.adjustments)
+    remainder = receipt.total - (subtotal - discount + service + tax)  # leftover rounding (minor ROUNDING issue)
+    if remainder < 0:
+        discount -= remainder
+    elif remainder > 0:
+        service += remainder
+    ready = is_money_ok(issues) and bool(receipt.items) and discount <= subtotal and min(discount, service, tax) >= 0
+    return dict(
+        restaurant_name=receipt.merchant,
+        currency="VND",
+        items=items,
+        subtotal=subtotal,
+        discount=discount or None,
+        service_charge=service or None,
+        tax=tax or None,
+        total=subtotal - max(discount, 0) + max(service, 0) + max(tax, 0) if ready else receipt.total,
+        total_printed=receipt.total,
+        ready=ready,  # True: POST straight to /api/receipts; False: ask about the confidence=low lines first
+        issues=[issue.message for issue in issues],
+    )
+
+
+def from_result(result: ReadResult) -> dict | None:
+    return to_team(result.receipt, result.issues) if result.receipt is not None else None

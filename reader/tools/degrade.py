@@ -1,4 +1,4 @@
-"""Tạo bản "ảnh chụp tệ" của một bộ có nhãn (giữ nguyên nhãn và split).
+"""Creates a "bad phone photo" copy of a labelled set (labels and split unchanged).
 
 python tools/degrade.py data/cord data/cord_hard
 """
@@ -10,7 +10,7 @@ from PIL import Image, ImageEnhance, ImageFilter
 
 
 def degrade(rng, im):
-    """Ảnh xám -> nghiêng, sáng không đều, nhiễu, nhỏ lại, mờ, giảm tương phản."""
+    """Grayscale image -> tilt, uneven light, noise, downscale, blur, lower contrast."""
     im = im.rotate(rng.uniform(-6, 6), expand=True, fillcolor=rng.randint(90, 160), resample=Image.BICUBIC)
     arr = np.asarray(im).astype(np.float32)
     h, w = arr.shape
@@ -30,7 +30,7 @@ man = json.loads((src / "manifest.json").read_text(encoding="utf-8"))
 for m in man:
     rng = random.Random(m["id"])
     im = Image.open(src / m["img"]).convert("L")
-    s = rng.uniform(560, 760) / max(im.size)  # ảnh nhỏ như gửi qua chat
+    s = rng.uniform(560, 760) / max(im.size)  # as small as a photo sent through a chat app
     im = im.resize((int(im.width * s), int(im.height * s)), Image.BILINEAR)
     degrade(rng, im).save(dst / m["img"], quality=rng.randint(30, 50))
     m["hard"] = True
