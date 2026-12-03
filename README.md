@@ -43,6 +43,7 @@ Ví dụ: `feat: thêm tải ảnh hóa đơn`, `docs: bổ sung quy tắc commi
 - Compose tạo PostgreSQL local với dữ liệu được giữ trong volume `postgres_data`. Mật khẩu trong Compose chỉ dành cho máy phát triển, không dùng khi triển khai công khai.
 - Khi chạy backend trực tiếp, đặt `DATABASE_URL` trỏ tới PostgreSQL trước `npm start`. Với dịch vụ yêu cầu TLS, đặt thêm `DATABASE_SSL=true`.
 - Khi triển khai công khai, tạo PostgreSQL riêng trên hosting, đặt `DATABASE_URL` trong cấu hình bí mật của dịch vụ app, rồi triển khai Dockerfile ở thư mục gốc repo.
+- Nếu dùng Vercel và Supabase, xem [hướng dẫn triển khai Vercel/Supabase](docs/deployment/vercel-supabase.md). Backend dùng PostgreSQL chuẩn qua `DATABASE_URL`; Vercel phục vụ frontend tĩnh và API function cùng origin.
 
 ### Luồng hiện có
 
