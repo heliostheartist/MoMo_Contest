@@ -1,4 +1,14 @@
-FROM node:22-alpine
+FROM python:3.12-slim AS reader-deps
+
+WORKDIR /build
+COPY reader/requirements-runtime.txt ./requirements-runtime.txt
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir -r requirements-runtime.txt
+
+FROM node:22-bookworm-slim
+
+COPY --from=reader-deps /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /app
 
@@ -12,12 +22,14 @@ WORKDIR /app
 COPY backend/src ./backend/src
 COPY schemas ./schemas
 COPY frontend/public ./frontend/public
+COPY reader/receipt ./reader/receipt
 
 WORKDIR /app/backend
 
 ENV NODE_ENV=production
 ENV PORT=3000
+ENV RECEIPT_READER_URL=http://127.0.0.1:8100/read
 
 EXPOSE 3000
 
-CMD ["node", "src/index.js"]
+CMD ["sh", "-c", "cd /app/reader && python -m uvicorn receipt.api:app --host 127.0.0.1 --port 8100 & cd /app/backend && exec node src/index.js"]

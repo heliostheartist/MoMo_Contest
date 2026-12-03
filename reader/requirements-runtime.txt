@@ -1,0 +1,7 @@
+pydantic>=2
+pillow
+numpy
+fastapi
+uvicorn
+python-multipart
+anthropic

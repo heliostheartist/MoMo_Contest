@@ -18,6 +18,7 @@ services:
     environment:
       PORT: 3000
       DATABASE_URL: postgres://momo:local_dev_only@db:5432/momo_contest
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
       - "3000:3000"
     depends_on:
