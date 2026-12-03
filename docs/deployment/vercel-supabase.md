@@ -8,7 +8,7 @@
 2. Thêm biến môi trường cho Production (và Preview nếu cần):
    - `DATABASE_URL`: URI **Transaction pooler** của Supabase (thường dùng cổng `6543` cho Vercel Functions); sao chép nguyên host, user, port và database mà Supabase cấp.
    - `DATABASE_SSL`: `true`.
-3. Deploy. `vercel.json` chọn Container runtime và Vercel build Dockerfile gốc. Container khởi động Express backend, phục vụ `frontend/public`, và xử lý `/api/...`.
+3. Deploy. `vercel.json` chọn Container runtime và Vercel build Dockerfile gốc. Container khởi động Express backend, phục vụ `frontend/public`, và xử lý mọi đường dẫn, gồm cả `/api/...`. Không thêm Vercel Function trong thư mục gốc `api/`; Container là tuyến xử lý duy nhất để các API nhiều cấp như `/api/docs/` và `/api/receipts/:id/allocation/preview` đều vào Express.
 4. Mở `/api/health/` để kiểm tra function và `/api/docs/` để xem tài liệu API.
 
 ## Cấu hình Supabase
