@@ -44,7 +44,6 @@ Ví dụ: `feat: thêm tải ảnh hóa đơn`, `docs: bổ sung quy tắc commi
 - Khi chạy backend trực tiếp, đặt `DATABASE_URL` trỏ tới PostgreSQL trước `npm start`. Với dịch vụ yêu cầu TLS, đặt thêm `DATABASE_SSL=true`.
 - Docker image khởi chạy cả backend và dịch vụ đọc ảnh DS1. Khi triển khai, cấu hình `ANTHROPIC_API_KEY` (và tùy chọn `RECEIPT_MODEL`) trong môi trường bảo mật của dịch vụ để bật đọc ảnh; giao diện cho phép chụp bằng camera hoặc chọn ảnh từ máy. Nếu reader hoặc API mô hình không khả dụng, vẫn nhập món thủ công được.
 - Khi triển khai công khai, tạo PostgreSQL riêng trên hosting, đặt `DATABASE_URL` trong cấu hình bí mật của dịch vụ app, rồi triển khai Dockerfile ở thư mục gốc repo.
-- Nếu dùng Vercel và Supabase, xem [hướng dẫn triển khai Vercel/Supabase](docs/deployment/vercel-supabase.md). Backend dùng PostgreSQL chuẩn qua `DATABASE_URL`; Vercel phục vụ frontend tĩnh và API function cùng origin.
 
 ### Luồng hiện có
 
