@@ -3,69 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#A50064">
+  <meta name="theme-color" content="#FDDDEB">
   <title>Trợ lý tiền chung</title>
   <link rel="stylesheet" href="/fonts/be-vietnam-pro.css">
   <style>
-    :root{--pink:#A50064;--ink:#1D2330;--muted:#7A8190;--line:#EEF0F3;--bg:#F4F5F7;--ok:#13A35B;--okbg:#E8F7EF;--bad:#D93A3F;--badbg:#FFF0F0;--soft:#FCEEF6}
+    :root{--pink:#E5308C;--deep:#A50064;--ink:#1F2430;--muted:#7B8190;--line:#EEF0F4;--bg:#F1F2F6;--ok:#13A35B;--okbg:#E8F7EF;--bad:#D93A3F;--badbg:#FFF0F0;--tint:#FDDDEB;--soft:#FEF0F7;--blue:#2F7BE0;--bluebg:#E8F2FD}
     *{box-sizing:border-box}
     html,body{margin:0}
-    body{font-family:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;color:var(--ink);background:#E6E8ED;min-height:100vh;font-size:15px}
-    .app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:calc(92px + env(safe-area-inset-bottom))}
-    .top{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:grid;grid-template-columns:40px 1fr 40px;align-items:center}
-    .top h1{margin:0;font-size:17px;font-weight:700;text-align:center}
-    .top .back{color:var(--ink);display:inline-flex}
-    .top a{color:var(--pink);font-size:12px;font-weight:600;text-decoration:none;justify-self:end}
-    .intro{font-size:13px;color:var(--muted);text-align:center;margin:12px 16px 0;line-height:1.45}
-    main{padding:12px 12px 0;display:flex;flex-direction:column;gap:12px}
-    .card{background:#fff;border-radius:16px;box-shadow:0 1px 4px rgba(29,35,48,.06);overflow:hidden}
-    .head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
-    .head h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
-    .num{width:22px;height:22px;border-radius:11px;background:var(--pink);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
-    .link{background:none;border:0;color:var(--pink);font:inherit;font-weight:600;font-size:13px;cursor:pointer;padding:4px 0;display:inline-flex;align-items:center;gap:4px}
-    .ico{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    body{font-family:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;color:var(--ink);background:#E3E5EB;min-height:100vh;font-size:15px}
+    .app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+    .ico{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
     .ico.s{width:16px;height:16px}
-    .pad{padding:0 16px 16px}
-    .capture{display:flex;gap:14px;align-items:center;border:1.5px dashed #E7B3D0;background:var(--soft);border-radius:14px;padding:14px;cursor:pointer}
-    .capture .ic{width:44px;height:44px;border-radius:22px;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
-    .capture b{display:block;font-size:15px}
-    .capture small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
+    .top{position:sticky;top:0;z-index:9;background:var(--tint);padding:calc(10px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:12px}
+    .circle{width:40px;height:40px;border-radius:20px;background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;flex:none;text-decoration:none}
+    .top h1{margin:0;font-size:18px;font-weight:700;flex:1}
+    .pill{display:inline-flex;align-items:center;background:#fff;border-radius:22px;height:40px;padding:0 6px;flex:none}
+    .pill a{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;color:var(--ink)}
+    .pill i{width:1px;height:20px;background:#D9DCE3}
+    main{padding:12px;display:flex;flex-direction:column;gap:12px}
+    .card{background:#fff;border-radius:16px;overflow:hidden}
+    .h{margin:0;padding:16px 16px 10px;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .h .l{display:flex;align-items:center;gap:8px}
+    .num{width:22px;height:22px;border-radius:11px;background:var(--pink);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+    .link{background:none;border:0;color:var(--pink);font:inherit;font-weight:600;font-size:14px;cursor:pointer;padding:4px 0;display:inline-flex;align-items:center;gap:4px}
+    .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+    .tile{display:flex;align-items:center;gap:10px;border-radius:12px;padding:12px;border:1.5px solid;cursor:pointer;font-weight:600;font-size:14px}
+    .tile .ic{width:36px;height:36px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+    .tile span.t{flex:1;line-height:1.25}
+    .tile.p{background:#FDE7F2;border-color:#F6BFD9;color:var(--deep)}
+    .tile.p .ic{color:var(--pink)}
+    .tile.b{background:var(--bluebg);border-color:#BBD9F7;color:#1F5FB5}
+    .tile.b .ic{color:var(--blue)}
+    .pad{padding:0 16px 14px}
     .chip{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;line-height:1.45;margin:12px 0 0}
     .chip:empty{display:none}
     .chip.ok{background:var(--okbg);color:var(--ok)}
     .chip.warn{background:var(--badbg);color:var(--bad)}
-    .chip.busy{background:var(--soft);color:var(--pink)}
+    .chip.busy{background:var(--soft);color:var(--deep)}
     input,select,textarea{font:inherit;color:var(--ink);border:0;outline:none;background:transparent;width:100%;min-width:0}
     input::placeholder,textarea::placeholder{color:#A9AFBB}
-    .shop{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:12px 16px}
-    .shop input{font-weight:600}
-    #items .item{border-top:1px solid var(--line);padding:10px 16px}
+    .field{padding:10px 16px 12px;border-top:1px solid var(--line)}
+    .field label{display:block;font-size:12px;color:var(--muted)}
+    .field input{font-weight:600;padding:6px 0 4px;border-bottom:1.5px solid var(--line)}
+    .field input:focus{border-bottom-color:var(--pink)}
+    #items .item{border-top:1px solid var(--line);padding:12px 16px}
     .item .r1{display:flex;align-items:center;gap:8px}
-    .item .name{font-weight:600;font-size:15px;padding:4px 0}
+    .item .name{font-weight:600;font-size:15px;padding:2px 0}
     .item .line{font-weight:700;white-space:nowrap}
-    .item .r2{display:flex;gap:8px;margin-top:4px;align-items:center}
-    .item .r2 input{background:var(--bg);border-radius:8px;padding:7px 9px;font-size:13px}
+    .item .r2{display:flex;gap:8px;margin-top:6px;align-items:center}
+    .item .r2 input{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px}
     .item .qty{width:52px;flex:none;text-align:center}
     .item .price{width:104px;flex:none}
     .item .eaters{flex:1}
     .remove{background:none;border:0;color:#B9BEC8;cursor:pointer;padding:2px;display:inline-flex}
-    .sum{border-top:1px solid var(--line);padding:6px 16px 12px}
+    .addrow{padding:8px 16px;border-top:1px solid var(--line)}
+    .sum{border-top:1px solid var(--line);padding:6px 16px 14px}
     .sum .r{display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-size:14px;color:var(--muted)}
-    .sum .r input{width:130px;text-align:right;background:var(--bg);border-radius:8px;padding:7px 9px;color:var(--ink);font-size:14px}
-    .sum .total{border-top:1px dashed #DADDE3;margin-top:6px;padding-top:12px;font-size:16px;font-weight:700;color:var(--ink)}
-    .voice{margin:0 16px 4px;background:var(--soft);border-radius:14px;padding:12px}
-    .voice .vh{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .voice .vh b{font-size:14px;color:var(--pink)}
-    .voice .vh small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:1px}
-    .mic{width:44px;height:44px;border-radius:22px;border:0;background:var(--pink);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
-    .mic.listening{animation:pulse 1s infinite}
-    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(165,0,100,.45)}100%{box-shadow:0 0 0 14px rgba(165,0,100,0)}}
-    .voice textarea{background:#fff;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;resize:none;min-height:58px;line-height:1.45}
-    .voice .apply{display:flex;justify-content:flex-end;margin-top:8px}
-    .btn2{border:1px solid var(--pink);color:var(--pink);background:#fff;border-radius:20px;padding:8px 14px;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+    .sum .r input{width:130px;text-align:right;background:var(--bg);border-radius:8px;padding:8px 10px;color:var(--ink);font-size:14px}
+    .sug{display:flex;gap:10px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}
+    .sug::-webkit-scrollbar{display:none}
+    .sug button{flex:none;width:136px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;font:inherit;font-size:13px;line-height:1.35;color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(29,35,48,.06)}
+    .voice{padding:0 16px 14px}
+    .say{display:flex;align-items:flex-end;gap:8px;border:1.5px solid #F3C9DE;background:#fff;border-radius:28px;padding:8px 8px 8px 14px;margin-top:10px;box-shadow:0 4px 14px rgba(229,48,140,.10)}
+    .say .sp{color:var(--pink);margin-bottom:9px}
+    .say textarea{resize:none;font-size:14px;line-height:1.45;min-height:40px;padding:8px 0}
+    .say .mic{display:inline-flex;align-items:center;gap:6px;border:0;background:#FCE4F1;color:var(--deep);border-radius:22px;height:42px;padding:0 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;flex:none}
+    .say .mic.listening{background:var(--pink);color:#fff;animation:pulse 1s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(229,48,140,.45)}100%{box-shadow:0 0 0 12px rgba(229,48,140,0)}}
+    .apply{display:flex;justify-content:flex-end;margin-top:10px}
+    .btn2{border:1.5px solid var(--pink);color:var(--pink);background:#fff;border-radius:22px;padding:8px 16px;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
     button:disabled{opacity:.55;cursor:wait}
     #members .member{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 16px}
-    #members .member:first-child{margin-top:12px}
     .av{width:38px;height:38px;border-radius:19px;color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#C8CDD6;flex:none}
     .member .name{font-weight:600}
     .member .paid{display:flex;flex-direction:column;align-items:flex-end;flex:none}
@@ -79,50 +87,55 @@
     .share .who{flex:1;min-width:0}
     .share .who b{display:block;font-size:15px}
     .share .who small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
-    .share .amt{font-weight:700;color:var(--pink);font-size:17px;white-space:nowrap}
+    .share .amt{font-weight:700;color:var(--deep);font-size:17px;white-space:nowrap}
     #result .chip{margin:4px 16px 0}
     #result .hint{font-size:12px;color:var(--muted);margin:10px 16px 0}
-    .foot{font-size:12px;color:var(--muted);text-align:center;line-height:1.5;padding:4px 12px 8px}
-    .bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;background:#fff;border-top:1px solid var(--line);
-      padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;z-index:9}
-    .bar .t{flex:1}
-    .bar .t small{display:block;font-size:12px;color:var(--muted)}
-    .bar .t b{font-size:19px}
-    .bar button{border:0;background:var(--pink);color:#fff;border-radius:12px;padding:13px 22px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
-    #status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));max-width:400px;width:calc(100% - 32px);text-align:center;font-size:12px;z-index:8}
-    #status:empty{display:none}
-    #status.muted{display:none}
-    #status.error{color:var(--bad);background:var(--badbg);border-radius:10px;padding:8px}
+    .foot{font-size:12px;color:var(--muted);text-align:center;line-height:1.5;padding:4px 12px 8px;margin:0}
+    .bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom));z-index:9}
+    .bar .t{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted);margin-bottom:8px}
+    .bar .t b{font-size:18px;color:var(--ink)}
+    .bar button{width:100%;border:0;background:var(--pink);color:#fff;border-radius:14px;padding:15px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+    .bar button.off{background:#E4E6EB;color:#A3A9B6}
+    #status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(122px + env(safe-area-inset-bottom));max-width:400px;width:calc(100% - 32px);text-align:center;font-size:12px;z-index:8}
+    #status:empty,#status.muted{display:none}
+    #status.error{display:block;color:var(--bad);background:var(--badbg);border-radius:10px;padding:8px}
     .hidden{display:none!important}
   </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.4-2h6.8l1.4 2h1.7A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.6"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.6"/></symbol>
 </svg>
 <div class="app">
   <header class="top">
-    <span class="back" aria-hidden="true"><svg class="ico"><use href="#i-back"/></svg></span><h1>Chia hóa đơn</h1><a href="/api/docs/">API</a>
+    <a class="circle" href="/" aria-label="Quay lại"><svg class="ico"><use href="#i-back"/></svg></a>
+    <h1>Chia hóa đơn</h1>
+    <span class="pill"><a href="/api/docs/" aria-label="Tài liệu API"><svg class="ico"><use href="#i-doc"/></svg></a><i></i><a href="/" aria-label="Trang chủ"><svg class="ico"><use href="#i-home"/></svg></a></span>
   </header>
-  <p class="intro">Chụp bill, kiểm tra từng phép cộng, chia đúng từng đồng</p>
   <main>
     <section class="card">
-      <div class="head"><h2><span class="num">1</span>Hóa đơn</h2><button class="link" id="load-sample" type="button">Dùng hóa đơn mẫu</button></div>
-      <div class="pad">
-        <label class="capture" for="receipt-image"><span class="ic"><svg class="ico"><use href="#i-cam"/></svg></span>
-          <span><b>Chụp hoặc tải ảnh hóa đơn</b><small>AI đọc món và số tiền, mã nguồn kiểm tra phép cộng</small></span></label>
-        <input id="receipt-image" type="file" accept="image/*" capture="environment" hidden>
-        <p id="read-status" class="chip" role="status" aria-live="polite"></p>
+      <h2 class="h"><span class="l"><span class="num">1</span>Hóa đơn</span><button class="link" id="load-sample" type="button">Dùng hóa đơn mẫu</button></h2>
+      <div class="tiles">
+        <label class="tile p" for="receipt-image"><span class="ic"><svg class="ico"><use href="#i-cam"/></svg></span><span class="t">Chụp hóa đơn</span><svg class="ico s"><use href="#i-chev"/></svg></label>
+        <label class="tile b" for="receipt-gallery"><span class="ic"><svg class="ico"><use href="#i-img"/></svg></span><span class="t">Chọn từ thư viện</span><svg class="ico s"><use href="#i-chev"/></svg></label>
       </div>
-      <div class="shop"><svg class="ico s" style="color:#A9AFBB"><use href="#i-shop"/></svg><input id="restaurant" placeholder="Tên quán (không bắt buộc)" maxlength="120"></div>
+      <input id="receipt-image" type="file" accept="image/*" capture="environment" hidden>
+      <input id="receipt-gallery" type="file" accept="image/*" hidden>
+      <div class="pad"><p id="read-status" class="chip" role="status" aria-live="polite"></p></div>
+      <div class="field"><label for="restaurant">Tên quán</label><input id="restaurant" placeholder="Không bắt buộc" maxlength="120"></div>
       <div id="items"></div>
-      <div style="padding:6px 16px;border-top:1px solid var(--line)"><button class="link" id="add-item" type="button"><svg class="ico s"><use href="#i-plus"/></svg>Thêm món</button></div>
+      <div class="addrow"><button class="link" id="add-item" type="button"><svg class="ico s"><use href="#i-plus"/></svg>Thêm món</button></div>
       <div class="sum">
         <div class="r"><span>Giảm giá</span><input id="discount" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
         <div class="r"><span>Phí phục vụ</span><input id="service" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
@@ -132,11 +145,19 @@
     </section>
 
     <section class="card">
-      <div class="head"><h2><span class="num">2</span>Ai ăn gì, ai đã trả</h2><button class="link" id="add-member" type="button"><svg class="ico s"><use href="#i-plus"/></svg>Thành viên</button></div>
+      <h2 class="h"><span class="l"><span class="num">2</span>Ai ăn gì, ai đã trả</span><button class="link" id="add-member" type="button"><svg class="ico s"><use href="#i-plus"/></svg>Thành viên</button></h2>
+      <div class="sug" aria-label="Gợi ý câu nói">
+        <button type="button" data-say="Trà chỉ An với Bình uống.">Trà chỉ An với Bình uống</button>
+        <button type="button" data-say="An trả trước 100 nghìn.">An trả trước 100 nghìn</button>
+        <button type="button" data-say="Chi không ăn gỏi cuốn.">Chi không ăn gỏi cuốn</button>
+        <button type="button" data-say="Phí và thuế chia đều.">Phí và thuế chia đều</button>
+      </div>
       <div class="voice">
-        <div class="vh"><span><b>Nói cách chia</b><small>Ví dụ: “Trà chỉ An với Bình uống, An trả trước 100 nghìn”</small></span>
-          <button class="mic" id="mic" type="button" aria-label="Nói cách chia"><svg class="ico"><use href="#i-mic"/></svg></button></div>
-        <textarea id="rule-text" rows="2" placeholder="Hoặc gõ vào đây"></textarea>
+        <div class="say">
+          <svg class="ico sp"><use href="#i-spark"/></svg>
+          <textarea id="rule-text" rows="2" placeholder="Nói hoặc gõ cách chia, ví dụ: An, Bình, Chi. Trà chỉ An với Bình uống, An trả trước 100 nghìn"></textarea>
+          <button class="mic" id="mic" type="button" aria-label="Nói cách chia">Nói<svg class="ico s"><use href="#i-mic"/></svg></button>
+        </div>
         <div class="apply"><button class="btn2" id="apply-rule" type="button">Áp dụng vào hóa đơn</button></div>
         <p id="rule-status" class="chip" role="status" aria-live="polite"></p>
       </div>
@@ -149,7 +170,7 @@
     <p class="foot">AI chỉ đọc số và hiểu lời mô tả. Mọi phép cộng, phép chia do mã nguồn tính bằng số nguyên đồng. Ảnh hóa đơn không được lưu.</p>
   </main>
   <span id="status" class="muted" role="status" aria-live="polite"></span>
-  <div class="bar"><div class="t"><small>Tổng thanh toán</small><b id="total-view">0 đ</b></div><button id="calculate">Chia tiền</button></div>
+  <div class="bar"><div class="t"><span>Tổng thanh toán</span><b id="total-view">0 đ</b></div><button id="calculate" class="off">Chia tiền</button></div>
 </div>
 <template id="item-template"><div class="item"><div class="r1"><input class="name" aria-label="Tên món" placeholder="Tên món"><span class="line">0 đ</span><button class="remove" type="button" aria-label="Xóa món"><svg class="ico s"><use href="#i-x"/></svg></button></div><div class="r2"><input class="qty" aria-label="Số lượng" type="number" min="1" step="1" value="1" inputmode="numeric"><input class="price" aria-label="Đơn giá (đồng)" type="number" min="0" step="1" placeholder="Đơn giá" inputmode="numeric"><input class="eaters" aria-label="Người ăn, tên phân cách bằng dấu phẩy" placeholder="Người ăn: cả nhóm"></div></div></template>
 <template id="member-template"><div class="member"><span class="av">?</span><input class="name" aria-label="Tên thành viên" placeholder="Tên thành viên"><span class="paid"><small>Đã trả</small><input class="prepaid" aria-label="Đã trả trước (đồng)" type="number" min="0" step="1" value="0" inputmode="numeric"></span><button class="remove" type="button" aria-label="Xóa thành viên"><svg class="ico s"><use href="#i-x"/></svg></button></div></template>
@@ -162,6 +183,7 @@ const sample={restaurant_name:'Quán Phở Hà Nội',items:[{name:'Phở bò t�
 function loadReceipt(data){if(!data||!Array.isArray(data.items)||!data.items.length)throw Error('Hóa đơn mẫu không có món');$('#restaurant').value=data.restaurant_name||'';$('#items').replaceChildren();for(const item of data.items){const row=addRow('#item-template','#items');row.querySelector('.name').value=item.name||'';row.querySelector('.qty').value=item.quantity??1;row.querySelector('.price').value=item.unit_price??item.amount??0}$('#discount').value=data.discount??0;$('#service').value=data.service_charge??0;$('#tax').value=data.tax??0;$('#printed').value=data.total_printed??data.total??''}
 $('#load-sample').onclick=()=>{loadReceipt(sample);$('#status').textContent='Đã nạp hóa đơn mẫu; bạn có thể sửa món và giá.'};
 $('#receipt-image').onchange=async e=>{const file=e.target.files[0],status=$('#read-status');if(!file)return;status.className='chip busy';status.textContent='Đang đọc ảnh hóa đơn, đối chiếu phép cộng…';try{const data=new FormData();data.append('image',file,file.name);data.append('mode','vote');const response=await fetch('/api/read',{method:'POST',body:data});const result=await response.json();if(!response.ok)throw Error(result.detail||result.message||result.error||'Không đọc được ảnh');const receipt=result.receipt_team;if(!receipt?.items?.length)throw Error('AI chưa trích xuất được nội dung hóa đơn');$('#restaurant').value=receipt.restaurant_name||'';$('#items').replaceChildren();for(const item of receipt.items){const row=addRow('#item-template','#items');row.querySelector('.name').value=item.name;row.querySelector('.qty').value=1;row.querySelector('.price').value=item.amount}$('#discount').value=receipt.discount||0;$('#service').value=receipt.service_charge||0;$('#tax').value=receipt.tax||0;$('#printed').value=receipt.total_printed??receipt.total??'';status.textContent=(receipt.ready?'Các phép cộng đều khớp. ':'Cần bạn kiểm tra: ')+(receipt.issues||[]).join(' ');status.className=receipt.ready?'chip ok':'chip warn'}catch(err){status.className='chip warn';status.textContent=err.message||'Không đọc được ảnh'}e.target.value=''};
+$('#receipt-gallery').onchange=$('#receipt-image').onchange;
 function integer(el,label,{min=0,optional=false}={}){if(optional&&!el.value.trim())return null;const n=Number(el.value);if(!Number.isSafeInteger(n)||n<min)throw Error(label+' phải là số nguyên '+(min?'≥ '+min:'không âm'));return n}
 function allocate(total,weights){const sum=weights.reduce((a,x)=>a+x.weight,0);if(!sum)return weights.map(()=>0);const a=weights.map((x,i)=>({i,base:Math.floor(total*x.weight/sum),rem:(total*x.weight)%sum,key:x.key.normalize('NFKC').trim().toLocaleLowerCase('vi')}));let rest=total-a.reduce((s,x)=>s+x.base,0);[...a].sort((x,y)=>y.rem-x.rem||x.key.localeCompare(y.key,'vi')).slice(0,rest).forEach(x=>a[x.i].base++);return a.map(x=>x.base)}
 function localAllocation(receipt,members,equalExtra){const detail=members.map(()=>[]);for(const item of receipt.items){const selected=members.map((m,i)=>({m,i})).filter(({m})=>!item.share_names.length||item.share_names.some(n=>n.normalize('NFKC').trim().toLocaleLowerCase('vi')===m.name.normalize('NFKC').trim().toLocaleLowerCase('vi')));const parts=allocate(item.amount,selected.map(({m})=>({weight:1,key:m.name})));parts.forEach((amount,j)=>detail[selected[j].i].push({item_index:item.index,item_name:item.name,amount}))}const totals=detail.map(rows=>rows.reduce((a,x)=>a+x.amount,0)),extra=(amount)=>allocate(amount,members.map((m,i)=>({weight:equalExtra?1:totals[i],key:m.name})));const discounts=extra(receipt.discount||0),services=extra(receipt.service_charge||0),taxes=extra(receipt.tax||0);return{shares:members.map((m,i)=>{const gross=totals[i]-discounts[i]+services[i]+taxes[i];return{member_name:m.name,items_detail:detail[i],items_total:totals[i],discount_share:discounts[i],service_charge_share:services[i],tax_share:taxes[i],gross,prepaid:m.prepaid||0,net:gross-(m.prepaid||0)}})}}
@@ -174,7 +196,7 @@ $('#calculate').onclick=async()=>{const btn=$('#calculate'),status=$('#status'),
  const input={restaurant_name:$('#restaurant').value.trim()||null,items,subtotal,discount,service_charge,tax,total,total_printed:integer($('#printed'),'Tổng in trên hóa đơn',{optional:true})};let receipt={...input,id:'local-'+crypto.randomUUID(),items:items.map((x,i)=>({...x,index:i+1}))},allocation,online=false;
  for(const item of items){const normalizedNames=item.share_names.map(n=>n.normalize('NFKC').trim().toLocaleLowerCase('vi'));if(normalizedNames.some(name=>!members.some(m=>m.name.normalize('NFKC').trim().toLocaleLowerCase('vi')===name)))throw Error(`Tên người ăn không khớp danh sách thành viên ở món ${item.name}`);if(new Set(normalizedNames).size!==normalizedNames.length)throw Error(`Tên người ăn bị lặp ở món ${item.name}`)}
  try{const apiInput={...input,items:items.map(({share_names,...item})=>item)};const create=await fetch('/api/receipts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(apiInput)});if(!create.ok)throw Error();const saved=await create.json();const rule={members,rules:saved.items.map((item,i)=>({item_index:item.index,type:'equal',shares:(items[i].share_names.length?members.filter(m=>items[i].share_names.some(n=>n.normalize('NFKC').trim().toLocaleLowerCase('vi')===m.name.normalize('NFKC').trim().toLocaleLowerCase('vi'))):members).map(m=>({member_name:m.name}))})),extra_charges_split:$('#extra').value};const response=await fetch(`/api/receipts/${saved.id}/allocation/preview`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(rule)});if(!response.ok)throw Error();receipt=saved;allocation=await response.json();online=true}catch{allocation=localAllocation(receipt,members,$('#extra').value==='equal');try{localStorage.setItem('momo-demo-'+receipt.id,JSON.stringify({receipt,allocation}))}catch{}}
- const sumOk=allocation.shares.reduce((x,s)=>x+s.gross,0)===receipt.total;result.innerHTML=`<div class="head"><h2><span class="num">3</span>Mỗi người trả</h2><span style="font-size:13px;color:var(--muted)">${escapeHtml(receipt.restaurant_name||'Hóa đơn')}</span></div>${allocation.shares.map((s,i)=>`<div class="share"><span class="av" style="background:${COLORS[i%COLORS.length]}">${escapeHtml(initial(s.member_name))}</span><div class="who"><b>${escapeHtml(s.member_name)}</b><small>Món ${fmt(s.items_total)}${s.discount_share?`, giảm ${fmt(s.discount_share)}`:''}${s.service_charge_share+s.tax_share?`, phí và thuế ${fmt(s.service_charge_share+s.tax_share)}`:''}${s.prepaid?`<br>Đã trả trước ${fmt(s.prepaid)}, ${s.net<0?'nhận lại '+fmt(-s.net):'còn chuyển '+fmt(s.net)}`:''}</small></div><span class="amt">${fmt(s.gross)}</span></div>`).join('')}${sumOk?`<div class="chip ok"><svg class="ico"><use href="#i-check"/></svg><span>${allocation.shares.map(s=>new Intl.NumberFormat('vi-VN').format(s.gross)).join(' + ')} = ${fmt(receipt.total)}</span></div>`:''}<p class="hint">${online?'Đã lưu trên máy chủ. Mã hóa đơn '+escapeHtml(receipt.id):'Chế độ dự phòng: kết quả chỉ lưu trên thiết bị này.'}</p>`;result.classList.remove('hidden');status.textContent=online?'':'Máy chủ chưa kết nối; đã tính trên thiết bị.';result.scrollIntoView({behavior:'smooth',block:'start'});
+ const sumOk=allocation.shares.reduce((x,s)=>x+s.gross,0)===receipt.total;result.innerHTML=`<h2 class="h"><span class="l"><span class="num">3</span>Mỗi người trả</span><span style="font-size:13px;font-weight:400;color:var(--muted)">${escapeHtml(receipt.restaurant_name||'Hóa đơn')}</span></h2>${allocation.shares.map((s,i)=>`<div class="share"><span class="av" style="background:${COLORS[i%COLORS.length]}">${escapeHtml(initial(s.member_name))}</span><div class="who"><b>${escapeHtml(s.member_name)}</b><small>Món ${fmt(s.items_total)}${s.discount_share?`, giảm ${fmt(s.discount_share)}`:''}${s.service_charge_share+s.tax_share?`, phí và thuế ${fmt(s.service_charge_share+s.tax_share)}`:''}${s.prepaid?`<br>Đã trả trước ${fmt(s.prepaid)}, ${s.net<0?'nhận lại '+fmt(-s.net):'còn chuyển '+fmt(s.net)}`:''}</small></div><span class="amt">${fmt(s.gross)}</span></div>`).join('')}${sumOk?`<div class="chip ok"><svg class="ico"><use href="#i-check"/></svg><span>${allocation.shares.map(s=>new Intl.NumberFormat('vi-VN').format(s.gross)).join(' + ')} = ${fmt(receipt.total)}</span></div>`:''}<p class="hint">${online?'Đã lưu trên máy chủ. Mã hóa đơn '+escapeHtml(receipt.id):'Chế độ dự phòng: kết quả chỉ lưu trên thiết bị này.'}</p>`;result.classList.remove('hidden');status.textContent=online?'':'Máy chủ chưa kết nối; đã tính trên thiết bị.';result.scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){status.className='error';status.textContent=e.message||'Có lỗi xảy ra'}finally{btn.disabled=false}};
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -226,7 +248,7 @@ $('#mic').onclick = () => {
 };
 
 // Hiển thị: avatar thành viên, thành tiền từng món, tổng thanh toán
-const COLORS = ['#A50064', '#2F6FED', '#13A35B', '#F08C00', '#7B2FF7', '#00A3B4'];
+const COLORS = ['#E5308C', '#2F6FED', '#13A35B', '#F08C00', '#7B2FF7', '#00A3B4'];
 const initial = n => (n.trim()[0] || '?').toUpperCase();
 function paint() {
   document.querySelectorAll('#members .member').forEach((m, i) => {
@@ -239,9 +261,14 @@ function paint() {
     r.querySelector('.line').textContent = fmt(v);
   });
   const printed = +$('#printed').value;
+  const named = [...document.querySelectorAll('#members .member .name')].filter(x => x.value.trim()).length;
+  $('#calculate').classList.toggle('off', !(sum > 0 && named >= 2));
   $('#total-view').textContent = fmt(printed || sum - (+$('#discount').value || 0) + (+$('#service').value || 0) + (+$('#tax').value || 0));
 }
 document.addEventListener('input', paint);
 for (const id of ['#items', '#members']) new MutationObserver(paint).observe(document.querySelector(id), { childList: true });
 paint();
+document.querySelectorAll('.sug button').forEach(b => b.onclick = () => {
+  const t = $('#rule-text'); t.value = (t.value.trim() ? t.value.trim() + ' ' : '') + b.dataset.say; t.focus();
+});
 </script></body></html>
