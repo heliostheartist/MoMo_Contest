@@ -1,39 +1,158 @@
 <!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#a50064"><title>Trợ lý tiền chung</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#A50064">
+  <title>Trợ lý tiền chung</title>
+  <link rel="stylesheet" href="/fonts/be-vietnam-pro.css">
   <style>
-    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#231b22;background:#f7f3f6;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.wrap{max-width:820px;margin:auto;padding:28px 18px 60px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}h1{font-size:1.45rem;margin:0;color:#a50064}header a{color:#a50064}h2{font-size:1.15rem;margin:0 0 14px}.card{background:white;border:1px solid #eee5eb;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 3px 16px #3113260a}.muted{color:#70666d;font-size:.92rem;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}label{font-size:.9rem;font-weight:600}input,select{font:inherit;padding:10px 12px;border:1px solid #d8cdd4;border-radius:9px;min-width:0;width:100%}button{font:inherit;border:0;border-radius:9px;padding:11px 16px;background:#a50064;color:#fff;font-weight:650;cursor:pointer}button.secondary{background:#f6e8f0;color:#8f0057}button:disabled{opacity:.55;cursor:wait}.row{display:flex;gap:10px;align-items:center}.item,.member{display:grid;grid-template-columns:1.5fr .55fr .9fr 1.4fr auto;gap:8px;align-items:center;margin:8px 0}.member{grid-template-columns:1fr 1fr auto}.small{font-size:.82rem}.danger{background:transparent;color:#a50064;padding:7px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.notice{background:#fff5df;border-radius:10px;padding:12px;color:#684d10;font-size:.9rem}.error{color:#a00032}.result{overflow:auto}.share{padding:12px 0;border-bottom:1px solid #eee}.share:last-child{border:0}.amount{font-weight:750;color:#a50064}.hidden{display:none}footer{text-align:center;color:#817780;font-size:.8rem;margin-top:24px}@media(max-width:560px){.wrap{padding:18px 12px}.card{padding:16px}.grid{grid-template-columns:1fr}.item{grid-template-columns:1.4fr .6fr 1fr}.item input{padding:9px 6px}.item .eaters{grid-column:1/3}.item .remove{grid-column:3;grid-row:2}}
-  .voice{background:#fbf1f7;border:1px solid #efd2e3;border-radius:12px;padding:12px;margin:10px 0 14px}.voice textarea{width:100%;box-sizing:border-box;font:inherit;border:1px solid #e3d0dc;border-radius:10px;padding:10px;margin:6px 0 8px;resize:vertical}#mic.listening{background:#a50064;color:#fff}
+    :root{--pink:#A50064;--pink2:#FF4FA0;--deep:#4A0030;--ink:#1D2330;--muted:#6B7385;--line:#ECEEF2;--bg:#F6F7F9;--ok:#13A35B;--okbg:#E9F8F0;--bad:#E5484D;--badbg:#FFF0F0;--soft:#FBF1F7}
+    *{box-sizing:border-box}
+    html,body{margin:0}
+    body{font-family:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;color:var(--ink);min-height:100vh;
+      background:radial-gradient(1200px 700px at 10% -10%,#C2187A 0,transparent 60%),radial-gradient(900px 700px at 100% 100%,#6A1B9A 0,transparent 60%),linear-gradient(135deg,var(--deep),#2A0A3A 60%,#12091F)}
+    .app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:110px}
+    @media(min-width:600px){.app{margin:28px auto;min-height:auto;border-radius:34px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.45)}}
+    .bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top)) 20px 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+    .kicker{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--pink)}
+    .bar h1{margin:2px 0 0;font-size:22px;font-weight:800}
+    .bar a{font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:6px 10px;border-radius:20px;white-space:nowrap}
+    .sub{font-size:13px;color:var(--muted);margin-top:2px}
+    main{padding:14px 14px 0;display:flex;flex-direction:column;gap:14px}
+    .card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 2px 12px rgba(29,35,48,.06)}
+    .step{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .step b{width:26px;height:26px;border-radius:13px;background:var(--soft);color:var(--pink);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+    .step h2{margin:0;font-size:17px;font-weight:800}
+    .ico{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    button,.btn{font:inherit;border:0;cursor:pointer;border-radius:14px;padding:12px 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .primary{background:var(--pink);color:#fff}
+    .ghost{background:var(--soft);color:var(--pink)}
+    .plain{background:transparent;color:var(--pink);padding:10px 4px}
+    button:disabled{opacity:.55;cursor:wait}
+    .capture{width:100%;padding:18px;border-radius:18px;background:linear-gradient(140deg,var(--pink2),var(--pink));color:#fff;font-size:16px;box-shadow:0 10px 24px rgba(165,0,100,.25)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .hint{font-size:13px;color:var(--muted);margin:10px 2px 0;line-height:1.45}
+    .chip{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:11px 13px;font-size:14px;font-weight:600;margin-top:12px;line-height:1.4}
+    .chip:empty{display:none}
+    .chip.ok{background:var(--okbg);color:var(--ok)}
+    .chip.warn{background:var(--badbg);color:var(--bad)}
+    .chip.busy{background:var(--soft);color:var(--pink)}
+    .chip.info{background:#F1F3F6;color:var(--muted);font-weight:500}
+    label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:0 0 5px 2px}
+    input,select,textarea{font:inherit;font-size:15px;color:var(--ink);width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--pink)}
+    .field{margin-top:12px}
+    #items{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .item{border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;grid-template-columns:1fr 62px 1fr 36px;gap:8px;align-items:center}
+    .item .name{grid-column:1/4;font-weight:600}
+    .item .line{grid-column:4;grid-row:1;justify-self:end;font-size:12px;font-weight:800;color:var(--pink);white-space:nowrap}
+    .item .qty{grid-column:2;grid-row:2;text-align:center}
+    .item .price{grid-column:3;grid-row:2}
+    .item .eaters{grid-column:1;grid-row:2}
+    .item .remove,.member .remove{grid-column:4;grid-row:2;background:transparent;color:#B6BCC8;padding:6px;border-radius:10px}
+    .money{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .total-line{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 4px 2px;border-top:2px solid var(--line);font-weight:800;font-size:17px}
+    .voice{background:var(--soft);border:1px solid #F3D9E8;border-radius:18px;padding:12px}
+    .voice label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--pink);margin-bottom:8px}
+    .voice textarea{resize:vertical;min-height:64px;border-color:#F0D3E3}
+    .mic{width:48px;height:48px;border-radius:24px;padding:0;background:var(--pink);color:#fff;box-shadow:0 6px 16px rgba(165,0,100,.3)}
+    .mic.listening{animation:pulse 1s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(165,0,100,.45)}100%{box-shadow:0 0 0 16px rgba(165,0,100,0)}}
+    #members{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .member{display:grid;grid-template-columns:40px 1fr 112px 32px;gap:8px;align-items:center}
+    .member .remove{grid-column:4;grid-row:1}
+    .av{width:40px;height:40px;border-radius:20px;color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:16px;background:#C8CDD6}
+    .member .prepaid{text-align:right}
+    .notice{font-size:12px;color:var(--muted);line-height:1.5;padding:0 6px}
+    .cta{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent);z-index:6}
+    @media(min-width:600px){.cta{bottom:28px}}
+    .cta button{width:100%;padding:16px;font-size:16px;border-radius:16px}
+    #status{display:block;text-align:center;font-size:13px;margin-top:6px}
+    #status.error,.error{color:var(--bad)}
+    #status.muted{color:var(--muted)}
+    .hidden{display:none!important}
+    #result h2{margin:0 0 2px;font-size:18px;font-weight:800}
+    .share{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:#fff;border:1px solid var(--line);margin-top:10px}
+    .share .who{flex:1;min-width:0}
+    .share .who b{display:block;font-size:16px}
+    .share .who small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
+    .share .amt{font-weight:800;color:var(--pink);font-size:18px;white-space:nowrap}
+    footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 0 6px}
   </style>
 </head>
-<body><main class="wrap">
-  <header><h1>🧾 Trợ lý tiền chung</h1><a href="/api/docs/">Tài liệu API</a></header>
-  <p class="muted">Nhập hóa đơn và thành viên để tính phần mỗi người. Phép tính chạy bằng số nguyên đồng; bạn kiểm tra kết quả trước khi chia sẻ.</p>
-  <section class="card"><h2>1. Hóa đơn</h2>
-    <div class="actions"><label class="secondary" style="display:inline-flex;align-items:center;border-radius:9px;padding:11px 16px;cursor:pointer" for="receipt-image">📷 Chụp bill / tải ảnh lên</label><input id="receipt-image" type="file" accept="image/*" capture="environment" hidden><button class="secondary" id="load-sample" type="button">Dùng hóa đơn mẫu</button></div>
-    <p class="muted small">Chụp bill hoặc chọn ảnh từ máy. Hệ thống sẽ đọc các món và số tiền để bạn kiểm tra trước khi chia.</p><p id="read-status" class="muted small" role="status" aria-live="polite"></p>
-    <div class="field"><label for="restaurant">Tên quán (không bắt buộc)</label><input id="restaurant" placeholder="Ví dụ: Quán ăn" maxlength="120"></div>
-    <div id="items"></div><button class="secondary" id="add-item" type="button">＋ Thêm món</button>
-    <div class="grid"><div class="field"><label for="discount">Giảm giá (đồng)</label><input id="discount" type="number" min="0" step="1" value="0"></div><div class="field"><label for="service">Phí phục vụ (đồng)</label><input id="service" type="number" min="0" step="1" value="0"></div><div class="field"><label for="tax">Thuế (đồng)</label><input id="tax" type="number" min="0" step="1" value="0"></div><div class="field"><label for="printed">Tổng in trên hóa đơn (không bắt buộc)</label><input id="printed" type="number" min="0" step="1" placeholder="Tự tính nếu để trống"></div></div>
-  </section>
-  <section class="card"><h2>2. Thành viên</h2><p class="muted small">Ở mỗi món, nhập tên người ăn, phân cách bằng dấu phẩy. Để trống thì chia món đó cho tất cả thành viên.</p><div class="voice"><label for="rule-text">🎙️ Nói hoặc gõ cách chia</label><textarea id="rule-text" rows="2" placeholder="Ví dụ: An, Bình, Chi. Trà chỉ An với Bình uống, An ứng trước 100 nghìn, phí và thuế chia đều"></textarea><div class="row"><button class="secondary" id="mic" type="button">🎙️ Nói</button><button class="secondary" id="apply-rule" type="button">Áp dụng</button><span id="rule-status" class="muted small" role="status" aria-live="polite"></span></div></div><div id="members"></div><button class="secondary" id="add-member" type="button">＋ Thêm thành viên</button><div class="field"><label for="extra">Chia phí, thuế và giảm giá</label><select id="extra"><option value="proportional">Theo tỷ lệ món mỗi người</option><option value="equal">Chia đều</option></select></div></section>
-  <div class="notice">Nếu dịch vụ đọc ảnh không khả dụng, bạn vẫn có thể nhập món thủ công. Nếu API hoặc mạng lỗi, ứng dụng tính dự phòng trên trình duyệt; kết quả chỉ lưu trên thiết bị hiện tại. Link chia tiền và thanh toán VietQR cần tích hợp tiếp.</div>
-  <div class="actions"><button id="calculate">Tính và lưu hóa đơn</button><span id="status" class="muted" role="status" aria-live="polite"></span></div>
-  <section id="result" class="card hidden" aria-live="polite"></section><footer>MoMo Tech Contest 2026 · Không lưu ảnh hóa đơn</footer>
-</main>
-<template id="item-template"><div class="item"><input class="name" aria-label="Tên món" placeholder="Tên món"><input class="qty" aria-label="Số lượng" type="number" min="1" step="1" value="1"><input class="price" aria-label="Đơn giá (đồng)" type="number" min="0" step="1" placeholder="Đơn giá"><input class="eaters" aria-label="Người ăn, tên phân cách bằng dấu phẩy" placeholder="Người ăn (tùy chọn)"><button class="danger remove" type="button" aria-label="Xóa món">×</button></div></template>
-<template id="member-template"><div class="member"><input class="name" aria-label="Tên thành viên" placeholder="Tên thành viên"><input class="prepaid" aria-label="Đã ứng trước (đồng)" type="number" min="0" step="1" value="0"><button class="danger remove" type="button" aria-label="Xóa thành viên">×</button></div></template>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.4-2h6.8l1.4 2h1.7A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+  <symbol id="i-bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2"/></symbol>
+</svg>
+<div class="app">
+  <header class="bar">
+    <div><div class="kicker">TRỢ LÝ TIỀN CHUNG</div><h1>Chia hóa đơn</h1><div class="sub">Chụp bill, kiểm tra, chia đúng từng đồng</div></div>
+    <a href="/api/docs/">API</a>
+  </header>
+  <main>
+    <section class="card">
+      <div class="step"><b>1</b><h2>Hóa đơn</h2></div>
+      <label class="btn capture" for="receipt-image"><svg class="ico"><use href="#i-cam"/></svg>Chụp hoặc tải ảnh hóa đơn</label>
+      <input id="receipt-image" type="file" accept="image/*" capture="environment" hidden>
+      <div class="row" style="margin-top:10px;justify-content:space-between">
+        <button class="plain" id="load-sample" type="button"><svg class="ico"><use href="#i-bill"/></svg>Dùng hóa đơn mẫu</button>
+        <button class="plain" id="add-item" type="button"><svg class="ico"><use href="#i-plus"/></svg>Thêm món</button>
+      </div>
+      <p id="read-status" class="chip" role="status" aria-live="polite"></p>
+      <div class="field"><label class="f" for="restaurant">Tên quán</label><input id="restaurant" placeholder="Không bắt buộc" maxlength="120"></div>
+      <div id="items"></div>
+      <div class="money">
+        <div><label class="f" for="discount">Giảm giá</label><input id="discount" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+        <div><label class="f" for="service">Phí phục vụ</label><input id="service" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+        <div><label class="f" for="tax">Thuế</label><input id="tax" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+        <div><label class="f" for="printed">Tổng in trên bill</label><input id="printed" type="number" min="0" step="1" placeholder="Tự tính" inputmode="numeric"></div>
+      </div>
+      <div class="total-line"><span>Tổng thanh toán</span><span id="total-view">0 đ</span></div>
+    </section>
+
+    <section class="card">
+      <div class="step"><b>2</b><h2>Ai ăn gì, ai đã trả</h2></div>
+      <div class="voice">
+        <label for="rule-text"><svg class="ico"><use href="#i-wand"/></svg>Nói hoặc gõ cách chia</label>
+        <textarea id="rule-text" rows="2" placeholder="Ví dụ: An, Bình, Chi. Trà chỉ An với Bình uống, An ứng trước 100 nghìn, phí và thuế chia đều"></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="mic" id="mic" type="button" aria-label="Nói cách chia"><svg class="ico"><use href="#i-mic"/></svg></button>
+          <button class="ghost" id="apply-rule" type="button" style="flex:1">Áp dụng vào hóa đơn</button>
+        </div>
+        <p id="rule-status" class="chip" role="status" aria-live="polite"></p>
+      </div>
+      <div id="members"></div>
+      <button class="plain" id="add-member" type="button"><svg class="ico"><use href="#i-plus"/></svg>Thêm thành viên</button>
+      <div class="field"><label class="f" for="extra">Chia phí, thuế và giảm giá</label>
+        <select id="extra"><option value="proportional">Theo tỷ lệ món mỗi người</option><option value="equal">Chia đều</option></select></div>
+      <p class="hint">Ô người ăn ở mỗi món để trống thì món đó chia cho cả nhóm. Ô bên phải tên là số tiền người đó đã trả trước.</p>
+    </section>
+
+    <section id="result" class="card hidden" aria-live="polite"></section>
+    <p class="notice">AI chỉ đọc số và hiểu lời mô tả; mọi phép cộng và phép chia do mã nguồn tính bằng số nguyên đồng. Ảnh hóa đơn không được lưu.</p>
+    <footer>MoMo Tech Contest 2026</footer>
+  </main>
+  <div class="cta"><button class="primary" id="calculate">Tính và chia</button><span id="status" class="muted" role="status" aria-live="polite"></span></div>
+</div>
+<template id="item-template"><div class="item"><input class="name" aria-label="Tên món" placeholder="Tên món"><span class="line">0 đ</span><input class="eaters" aria-label="Người ăn, tên phân cách bằng dấu phẩy" placeholder="Người ăn"><input class="qty" aria-label="Số lượng" type="number" min="1" step="1" value="1" inputmode="numeric"><input class="price" aria-label="Đơn giá (đồng)" type="number" min="0" step="1" placeholder="Đơn giá" inputmode="numeric"><button class="remove" type="button" aria-label="Xóa món"><svg class="ico"><use href="#i-x"/></svg></button></div></template>
+<template id="member-template"><div class="member"><span class="av">?</span><input class="name" aria-label="Tên thành viên" placeholder="Tên"><input class="prepaid" aria-label="Đã trả trước (đồng)" type="number" min="0" step="1" value="0" inputmode="numeric"><button class="remove" type="button" aria-label="Xóa thành viên"><svg class="ico"><use href="#i-x"/></svg></button></div></template>
 <script>
-const $=s=>document.querySelector(s), fmt=n=>new Intl.NumberFormat('vi-VN').format(n)+' ₫';
+const $=s=>document.querySelector(s), fmt=n=>new Intl.NumberFormat('vi-VN').format(n)+' đ';
 function addRow(template,target){const node=$(template).content.firstElementChild.cloneNode(true);node.querySelector('.remove').onclick=()=>node.remove();$(target).append(node);return node}
 $('#add-item').onclick=()=>addRow('#item-template','#items');$('#add-member').onclick=()=>addRow('#member-template','#members');
 addRow('#item-template','#items');addRow('#member-template','#members');addRow('#member-template','#members');
 const sample={restaurant_name:'Quán Phở Hà Nội',items:[{name:'Phở bò tái',quantity:2,unit_price:55000,amount:110000},{name:'Phở bò chín',quantity:1,unit_price:55000,amount:55000},{name:'Gỏi cuốn',quantity:2,unit_price:30000,amount:60000},{name:'Bia Sài Gòn',quantity:3,unit_price:25000,amount:75000},{name:'Nước ngọt',quantity:1,unit_price:15000,amount:15000}],subtotal:315000,discount:30000,service_charge:15750,tax:33075,total:333825,total_printed:333825};
 function loadReceipt(data){if(!data||!Array.isArray(data.items)||!data.items.length)throw Error('Hóa đơn mẫu không có món');$('#restaurant').value=data.restaurant_name||'';$('#items').replaceChildren();for(const item of data.items){const row=addRow('#item-template','#items');row.querySelector('.name').value=item.name||'';row.querySelector('.qty').value=item.quantity??1;row.querySelector('.price').value=item.unit_price??item.amount??0}$('#discount').value=data.discount??0;$('#service').value=data.service_charge??0;$('#tax').value=data.tax??0;$('#printed').value=data.total_printed??data.total??''}
 $('#load-sample').onclick=()=>{loadReceipt(sample);$('#status').textContent='Đã nạp hóa đơn mẫu; bạn có thể sửa món và giá.'};
-$('#receipt-image').onchange=async e=>{const file=e.target.files[0],status=$('#read-status');if(!file)return;status.className='muted small';status.textContent='Đang đọc ảnh hóa đơn…';try{const data=new FormData();data.append('image',file,file.name);data.append('mode','vote');const response=await fetch('/api/read',{method:'POST',body:data});const result=await response.json();if(!response.ok)throw Error(result.detail||result.message||result.error||'Không đọc được ảnh');const receipt=result.receipt_team;if(!receipt?.items?.length)throw Error('AI chưa trích xuất được nội dung hóa đơn');$('#restaurant').value=receipt.restaurant_name||'';$('#items').replaceChildren();for(const item of receipt.items){const row=addRow('#item-template','#items');row.querySelector('.name').value=item.name;row.querySelector('.qty').value=1;row.querySelector('.price').value=item.amount}$('#discount').value=receipt.discount||0;$('#service').value=receipt.service_charge||0;$('#tax').value=receipt.tax||0;$('#printed').value=receipt.total_printed??receipt.total??'';status.textContent=(receipt.ready?'Đã đọc xong.':'Đã đọc ảnh; có mục cần bạn kiểm tra. ')+(receipt.issues||[]).join(' ');status.className=receipt.ready?'muted small':'error'}catch(err){status.className='error';status.textContent=err.message||'Không đọc được ảnh'}e.target.value=''};
+$('#receipt-image').onchange=async e=>{const file=e.target.files[0],status=$('#read-status');if(!file)return;status.className='chip busy';status.textContent='Đang đọc ảnh hóa đơn, đối chiếu phép cộng…';try{const data=new FormData();data.append('image',file,file.name);data.append('mode','vote');const response=await fetch('/api/read',{method:'POST',body:data});const result=await response.json();if(!response.ok)throw Error(result.detail||result.message||result.error||'Không đọc được ảnh');const receipt=result.receipt_team;if(!receipt?.items?.length)throw Error('AI chưa trích xuất được nội dung hóa đơn');$('#restaurant').value=receipt.restaurant_name||'';$('#items').replaceChildren();for(const item of receipt.items){const row=addRow('#item-template','#items');row.querySelector('.name').value=item.name;row.querySelector('.qty').value=1;row.querySelector('.price').value=item.amount}$('#discount').value=receipt.discount||0;$('#service').value=receipt.service_charge||0;$('#tax').value=receipt.tax||0;$('#printed').value=receipt.total_printed??receipt.total??'';status.textContent=(receipt.ready?'Các phép cộng đều khớp. ':'Cần bạn kiểm tra: ')+(receipt.issues||[]).join(' ');status.className=receipt.ready?'chip ok':'chip warn'}catch(err){status.className='chip warn';status.textContent=err.message||'Không đọc được ảnh'}e.target.value=''};
 function integer(el,label,{min=0,optional=false}={}){if(optional&&!el.value.trim())return null;const n=Number(el.value);if(!Number.isSafeInteger(n)||n<min)throw Error(label+' phải là số nguyên '+(min?'≥ '+min:'không âm'));return n}
 function allocate(total,weights){const sum=weights.reduce((a,x)=>a+x.weight,0);if(!sum)return weights.map(()=>0);const a=weights.map((x,i)=>({i,base:Math.floor(total*x.weight/sum),rem:(total*x.weight)%sum,key:x.key.normalize('NFKC').trim().toLocaleLowerCase('vi')}));let rest=total-a.reduce((s,x)=>s+x.base,0);[...a].sort((x,y)=>y.rem-x.rem||x.key.localeCompare(y.key,'vi')).slice(0,rest).forEach(x=>a[x.i].base++);return a.map(x=>x.base)}
 function localAllocation(receipt,members,equalExtra){const detail=members.map(()=>[]);for(const item of receipt.items){const selected=members.map((m,i)=>({m,i})).filter(({m})=>!item.share_names.length||item.share_names.some(n=>n.normalize('NFKC').trim().toLocaleLowerCase('vi')===m.name.normalize('NFKC').trim().toLocaleLowerCase('vi')));const parts=allocate(item.amount,selected.map(({m})=>({weight:1,key:m.name})));parts.forEach((amount,j)=>detail[selected[j].i].push({item_index:item.index,item_name:item.name,amount}))}const totals=detail.map(rows=>rows.reduce((a,x)=>a+x.amount,0)),extra=(amount)=>allocate(amount,members.map((m,i)=>({weight:equalExtra?1:totals[i],key:m.name})));const discounts=extra(receipt.discount||0),services=extra(receipt.service_charge||0),taxes=extra(receipt.tax||0);return{shares:members.map((m,i)=>{const gross=totals[i]-discounts[i]+services[i]+taxes[i];return{member_name:m.name,items_detail:detail[i],items_total:totals[i],discount_share:discounts[i],service_charge_share:services[i],tax_share:taxes[i],gross,prepaid:m.prepaid||0,net:gross-(m.prepaid||0)}})}}
@@ -46,13 +165,13 @@ $('#calculate').onclick=async()=>{const btn=$('#calculate'),status=$('#status'),
  const input={restaurant_name:$('#restaurant').value.trim()||null,items,subtotal,discount,service_charge,tax,total,total_printed:integer($('#printed'),'Tổng in trên hóa đơn',{optional:true})};let receipt={...input,id:'local-'+crypto.randomUUID(),items:items.map((x,i)=>({...x,index:i+1}))},allocation,online=false;
  for(const item of items){const normalizedNames=item.share_names.map(n=>n.normalize('NFKC').trim().toLocaleLowerCase('vi'));if(normalizedNames.some(name=>!members.some(m=>m.name.normalize('NFKC').trim().toLocaleLowerCase('vi')===name)))throw Error(`Tên người ăn không khớp danh sách thành viên ở món ${item.name}`);if(new Set(normalizedNames).size!==normalizedNames.length)throw Error(`Tên người ăn bị lặp ở món ${item.name}`)}
  try{const apiInput={...input,items:items.map(({share_names,...item})=>item)};const create=await fetch('/api/receipts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(apiInput)});if(!create.ok)throw Error();const saved=await create.json();const rule={members,rules:saved.items.map((item,i)=>({item_index:item.index,type:'equal',shares:(items[i].share_names.length?members.filter(m=>items[i].share_names.some(n=>n.normalize('NFKC').trim().toLocaleLowerCase('vi')===m.name.normalize('NFKC').trim().toLocaleLowerCase('vi'))):members).map(m=>({member_name:m.name}))})),extra_charges_split:$('#extra').value};const response=await fetch(`/api/receipts/${saved.id}/allocation/preview`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(rule)});if(!response.ok)throw Error();receipt=saved;allocation=await response.json();online=true}catch{allocation=localAllocation(receipt,members,$('#extra').value==='equal');try{localStorage.setItem('momo-demo-'+receipt.id,JSON.stringify({receipt,allocation}))}catch{}}
- result.innerHTML=`<h2>3. Kết quả chia</h2><p class="muted">${escapeHtml(receipt.restaurant_name||'Hóa đơn')} · Tổng ${fmt(receipt.total)}</p>${allocation.shares.map(s=>`<div class="share"><strong>${escapeHtml(s.member_name)}</strong> <span class="amount">${fmt(s.gross)}</span><div class="muted small">Phần món ${fmt(s.items_total)} · giảm ${fmt(s.discount_share)} · phí/thuế ${fmt(s.service_charge_share+s.tax_share)}${s.prepaid?` · đã ứng ${fmt(s.prepaid)} · còn ${fmt(s.net)}`:''}</div></div>`).join('')}<p class="muted small">${online?'Đã lưu trên máy chủ. Mã hóa đơn: '+escapeHtml(receipt.id):'Chế độ dự phòng trên thiết bị này; cần máy chủ để chia sẻ kết quả.'}</p>`;result.classList.remove('hidden');status.textContent=online?'Đã tính và lưu hóa đơn. Mỗi món đang chia đều.':'API chưa kết nối; đã tính tại trình duyệt và lưu cục bộ.';result.scrollIntoView({behavior:'smooth',block:'start'});
+ const sumOk=allocation.shares.reduce((x,s)=>x+s.gross,0)===receipt.total;result.innerHTML=`<div class="kicker">KẾT QUẢ CHIA</div><h2>${escapeHtml(receipt.restaurant_name||'Hóa đơn')}</h2><div class="sub">Tổng ${fmt(receipt.total)}</div>${allocation.shares.map((s,i)=>`<div class="share"><span class="av" style="background:${COLORS[i%COLORS.length]}">${escapeHtml(initial(s.member_name))}</span><div class="who"><b>${escapeHtml(s.member_name)}</b><small>Món ${fmt(s.items_total)}${s.discount_share?`, giảm ${fmt(s.discount_share)}`:''}${s.service_charge_share+s.tax_share?`, phí và thuế ${fmt(s.service_charge_share+s.tax_share)}`:''}${s.prepaid?`<br>Đã trả trước ${fmt(s.prepaid)}, ${s.net<0?'nhận lại '+fmt(-s.net):'còn chuyển '+fmt(s.net)}`:''}</small></div><span class="amt">${fmt(s.gross)}</span></div>`).join('')}${sumOk?`<div class="chip ok"><svg class="ico"><use href="#i-check"/></svg><span>${allocation.shares.map(s=>new Intl.NumberFormat('vi-VN').format(s.gross)).join(' + ')} = ${fmt(receipt.total)}</span></div>`:''}<p class="hint">${online?'Đã lưu trên máy chủ. Mã hóa đơn '+escapeHtml(receipt.id):'Chế độ dự phòng: kết quả chỉ lưu trên thiết bị này.'}</p>`;result.classList.remove('hidden');status.textContent=online?'':'Máy chủ chưa kết nối; đã tính trên thiết bị.';result.scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){status.className='error';status.textContent=e.message||'Có lỗi xảy ra'}finally{btn.disabled=false}};
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 // Nói hoặc gõ cách chia: AI chuyển lời thành quy tắc, máy chủ kiểm tra, form được điền để người dùng xác nhận
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const ruleStatus = (t, err) => { const el = $('#rule-status'); el.textContent = t; el.className = (err ? 'error' : 'muted') + ' small'; };
+const ruleStatus = (t, err, busy) => { const el = $('#rule-status'); el.textContent = t; el.className = 'chip ' + (busy ? 'busy' : err ? 'warn' : 'ok'); };
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim().toLowerCase();
 function billTotal(items) {
   const printed = +$('#printed').value;
@@ -72,7 +191,7 @@ async function applyRule() {
   const items = rows.map((r, i) => ({ index: i + 1, name: r.querySelector('.name').value.trim(),
     amount: (+r.querySelector('.qty').value || 1) * (+r.querySelector('.price').value || 0) })).filter(x => x.name);
   const members = [...document.querySelectorAll('#members .member .name')].map(x => x.value.trim()).filter(Boolean);
-  $('#apply-rule').disabled = true; ruleStatus('Đang hiểu cách chia…');
+  $('#apply-rule').disabled = true; ruleStatus('Đang hiểu cách chia…', false, true);
   try {
     const res = await fetch('/api/rules', { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ text, items, members, total: billTotal(items) }) });
@@ -81,7 +200,7 @@ async function applyRule() {
     for (const m of r.members) { const row = memberRow(m.name); row.querySelector('.name').value = m.name; row.querySelector('.prepaid').value = m.prepaid; }
     for (const it of r.items) { const row = rows[it.index - 1]; if (row) row.querySelector('.eaters').value = it.eaters.join(', '); }
     if (r.extra_charges_split) $('#extra').value = r.extra_charges_split;
-    ruleStatus(r.ready ? 'Đã điền theo lời bạn nói. Kiểm tra lại rồi bấm Tính.' : 'Đã điền phần rõ ràng. Cần làm rõ: ' + r.questions.join(' '), !r.ready);
+    ruleStatus(r.ready ? 'Đã điền theo lời bạn. Kiểm tra lại rồi bấm Tính và chia.' : 'Đã điền phần rõ ràng. Cần làm rõ: ' + r.questions.join(' '), !r.ready); paint();
   } catch (e) { ruleStatus(e.message || 'Không hiểu được lời mô tả', true); }
   $('#apply-rule').disabled = false;
 }
@@ -90,10 +209,30 @@ $('#mic').onclick = () => {
   if (!SR) return ruleStatus('Trình duyệt này chưa hỗ trợ nhận giọng nói. Hãy gõ vào ô trên (Chrome hoặc Edge có hỗ trợ).', true);
   const rec = new SR(); rec.lang = 'vi-VN'; rec.interimResults = true;
   const base = $('#rule-text').value.trim();
-  $('#mic').classList.add('listening'); $('#mic').textContent = '⏺ Đang nghe…'; ruleStatus('Nói cách chia, ví dụ ai ăn món nào, ai đã ứng tiền.');
+  $('#mic').classList.add('listening'); ruleStatus('Đang nghe: ai ăn món nào, ai đã trả trước…', false, true);
   rec.onresult = e => { $('#rule-text').value = (base ? base + ' ' : '') + [...e.results].map(x => x[0].transcript).join(' '); };
   rec.onerror = e => ruleStatus('Không nghe được (' + e.error + '). Hãy thử lại hoặc gõ.', true);
-  rec.onend = () => { $('#mic').classList.remove('listening'); $('#mic').textContent = '🎙️ Nói'; if ($('#rule-text').value.trim() !== base) applyRule(); };
+  rec.onend = () => { $('#mic').classList.remove('listening'); if ($('#rule-text').value.trim() !== base) applyRule(); };
   rec.start();
 };
+
+// Hiển thị: avatar thành viên, thành tiền từng món, tổng thanh toán
+const COLORS = ['#A50064', '#2F6FED', '#13A35B', '#F08C00', '#7B2FF7', '#00A3B4'];
+const initial = n => (n.trim()[0] || '?').toUpperCase();
+function paint() {
+  document.querySelectorAll('#members .member').forEach((m, i) => {
+    const n = m.querySelector('.name').value, av = m.querySelector('.av');
+    av.textContent = n.trim() ? initial(n) : '?'; av.style.background = n.trim() ? COLORS[i % COLORS.length] : '#C8CDD6';
+  });
+  let sum = 0;
+  document.querySelectorAll('#items .item').forEach(r => {
+    const v = (+r.querySelector('.qty').value || 0) * (+r.querySelector('.price').value || 0); sum += v;
+    r.querySelector('.line').textContent = fmt(v);
+  });
+  const printed = +$('#printed').value;
+  $('#total-view').textContent = fmt(printed || sum - (+$('#discount').value || 0) + (+$('#service').value || 0) + (+$('#tax').value || 0));
+}
+document.addEventListener('input', paint);
+for (const id of ['#items', '#members']) new MutationObserver(paint).observe(document.querySelector(id), { childList: true });
+paint();
 </script></body></html>
