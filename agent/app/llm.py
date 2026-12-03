@@ -38,7 +38,7 @@ def shrink(data: bytes, mime: str) -> tuple[bytes, str]:
 
 
 def model_name() -> str:
-    return os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    return os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 
 def gemini_schema(node):
