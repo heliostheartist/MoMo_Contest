@@ -1,137 +1,124 @@
-"""Đối chiếu số học trên hóa đơn. Code quyết định số, model chỉ đề xuất."""
+"""Arithmetic invariants of a receipt.
+
+The model only transcribes; this module decides which numbers can be trusted.
+"""
 import re
-from .schema import Receipt, Issue
 
-PCT = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
+from .codes import MINOR_CODES, Code
+from .config import settings
+from .messages import msg
+from .models import Issue, Item, Receipt
 
+PERCENT = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
 
-def normalize(r: Receipt) -> Receipt:
-    r = r.model_copy(deep=True)
-    for a in r.adjustments:
-        if a.kind == "discount" and a.amount > 0:
-            a.amount = -a.amount
-    for it in r.items:
-        if it.qty <= 0:
-            it.qty = 1
-        if it.unit_price is None and it.qty == 1:
-            it.unit_price = it.line_total
-    return r
+# Labels the model uses when it invents a balancing line (it declares so in the label itself).
+UNPRINTED_LABEL = re.compile(r"chênh lệch|không có nhãn|không rõ nhãn|không in|tự (thêm|tính)|suy ra|bù trừ|để khớp", re.I)
 
 
-def _line_ok(it) -> bool:
-    if it.unit_price is None:
+def line_total_matches(item: Item) -> bool:
+    """qty x unit price == line total; weighed goods (fractional qty) are rounded by the shop."""
+    if item.unit_price is None:
         return True
-    tol = 0 if float(it.qty).is_integer() else 500  # hàng cân ký được làm tròn
-    return abs(it.qty * it.unit_price - it.line_total) <= tol
+    tolerance = 0 if float(item.qty).is_integer() else settings.weighed_line_tolerance
+    return abs(item.qty * item.unit_price - item.line_total) <= tolerance
 
 
-MINOR = {"LINE_MATH_MINOR", "ROUNDING", "ADJ_PCT_MINOR"}
-# Model tự thêm dòng để bù cho khớp (nó tự khai trong nhãn) -> không phải số in trên bill, phải hỏi người dùng
-UNPRINTED = re.compile(r"chênh lệch|không có nhãn|không rõ nhãn|không in|tự (thêm|tính)|suy ra|bù trừ|để khớp", re.I)
-INCLUDED = re.compile(r"includ|incl\.|đã (bao )?gồm|bao gồm", re.I)
+def _trailing_zeros(value: int) -> int:
+    value, zeros = abs(value), 0
+    while value and value % 10 == 0:
+        value, zeros = value // 10, zeros + 1
+    return zeros
 
 
-def _zeros(v):
-    v, n = abs(v), 0
-    while v and v % 10 == 0:
-        v, n = v // 10, n + 1
-    return n
+def _is_rounding(printed_total: int, computed: int) -> bool:
+    """A real rounding step: a small gap, the printed total is rounder, and the computed value is not
+    already round (61.849 -> 61.850 is rounding; 54.500 vs 54.000 is a misread)."""
+    gap = abs(computed - printed_total)
+    return 0 < gap <= settings.rounding_tolerance and _trailing_zeros(printed_total) > _trailing_zeros(computed) and _trailing_zeros(computed) < 2
 
 
-def check(r: Receipt) -> list[Issue]:
-    if not r.items:  # phiếu cà thẻ hợp lệ, nhưng tổng không có gì để đối chiếu -> luôn để người dùng xác nhận
-        return [Issue(code="NO_ITEMS" if r.total > 0 else "EMPTY", fields=["total"],
-                      message=f"Không thấy danh sách món. Tổng có đúng {r.total} không?" if r.total > 0 else "Không đọc được tổng")]
-    issues = []
-    bad = [i for i, it in enumerate(r.items) if not _line_ok(it)]
-    s = sum(it.line_total for it in r.items)
-    sum_ok = r.subtotal is None or s == r.subtotal
-    for i in bad:
-        it = r.items[i]
-        code = "LINE_MATH_MINOR" if sum_ok and r.subtotal is not None else "LINE_MATH"
-        issues.append(Issue(code=code, lines=[i], fields=[f"items[{i}]"],
-                            message=f"Dòng {i+1} '{it.name}': {it.qty:g} x {it.unit_price} = {round(it.qty*it.unit_price)} nhưng thành tiền đọc được là {it.line_total}"))
+def _percent_matches(adjustment, bases: set[int], percent: float) -> bool:
+    for base in bases:
+        expected = percent * base / 100
+        if abs(abs(adjustment.amount) - expected) <= max(settings.percent_tolerance_abs, expected * settings.percent_tolerance_rel):
+            return True
+    return False
+
+
+def check(receipt: Receipt) -> list[Issue]:
+    if not receipt.items:
+        # A card slip is legitimate, but the total has nothing to be checked against: always ask the user.
+        if receipt.total > 0:
+            return [Issue(code=Code.NO_ITEMS, fields=["total"], message=msg("NO_ITEMS", total=receipt.total))]
+        return [Issue(code=Code.EMPTY, fields=["total"], message=msg("EMPTY_TOTAL"))]
+
+    issues: list[Issue] = []
+    bad_lines = [i for i, item in enumerate(receipt.items) if not line_total_matches(item)]
+    items_sum = sum(item.line_total for item in receipt.items)
+    sum_ok = receipt.subtotal is None or items_sum == receipt.subtotal
+
+    for i in bad_lines:
+        item = receipt.items[i]
+        # If the printed subtotal confirms the line totals, only the unit price was misread.
+        code = Code.LINE_MATH_MINOR if sum_ok and receipt.subtotal is not None else Code.LINE_MATH
+        issues.append(Issue(code=code, lines=[i], fields=[f"items[{i}]"], message=msg(
+            "LINE_MATH", n=i + 1, name=item.name, qty=f"{item.qty:g}", unit_price=item.unit_price,
+            expected=round(item.qty * item.unit_price), line_total=item.line_total)))
     if not sum_ok:
-        issues.append(Issue(code="SUM_MISMATCH", lines=bad, fields=["subtotal"],
-                            message=f"Tổng các dòng = {s} nhưng tạm tính đọc được là {r.subtotal} (lệch {s - r.subtotal})"))
-    base = r.subtotal if r.subtotal is not None else s
-    adj = sum(a.amount for a in r.adjustments)
-    diff = base + adj - r.total
-    # làm tròn chỉ khi số tính ra "lẻ" (vd 61.849 sau thuế); 54.500 vs 54.000 là đọc sai, không phải làm tròn
-    if diff and abs(diff) <= 500 and _zeros(r.total) > _zeros(base + adj) and _zeros(base + adj) < 2:
-        issues.append(Issue(code="ROUNDING", fields=["total"], message=f"Tổng {r.total} là số làm tròn của {base + adj}"))
-    total_ok = not diff or issues[-1:] and issues[-1].code == "ROUNDING"
-    if diff and not total_ok:
-        issues.append(Issue(code="TOTAL_MISMATCH", fields=["total"],
-                            message=f"Tạm tính {base} + điều chỉnh {adj} = {base + adj} nhưng tổng đọc được là {r.total} (lệch {base + adj - r.total})"))
-    for j, a in enumerate(r.adjustments):
-        if UNPRINTED.search(a.label):
-            issues.append(Issue(code="ADJ_UNPRINTED", fields=[f"adjustments[{j}]"],
-                                message=f"Dòng '{a.label}' ({a.amount}) không in trên hóa đơn, chỉ được thêm cho khớp tổng"))
-        if a.kind in ("service", "tax") and a.amount < 0:
-            issues.append(Issue(code="ADJ_SIGN", fields=[f"adjustments[{j}]"], message=f"'{a.label}' là phí/thuế nhưng số âm"))
-        m = PCT.search(a.label)
-        if m:
-            pct = float(m.group(1).replace(",", "."))
-            prev = r.adjustments[:j]
-            # % có thể tính trên tạm tính, trên số sau các điều chỉnh trước, hoặc chỉ sau giảm giá
-            bases = {base, base + sum(x.amount for x in prev), base + sum(x.amount for x in prev if x.kind == "discount")}
-            if all(abs(abs(a.amount) - pct * b / 100) > max(1000, pct * b / 100 * 0.02) for b in bases):
-                # các phép cộng đã khớp thì tổng xác nhận số tiền; nhãn % có thể bị cắt ("5% + tax")
-                issues.append(Issue(code="ADJ_PCT_MINOR" if sum_ok and total_ok else "ADJ_PCT", fields=[f"adjustments[{j}]"],
-                                    message=f"'{a.label}': {m.group(0)} của {base} ≈ {round(pct * base / 100)} nhưng đọc được {a.amount}"))
-    if r.total <= 0:
-        issues.append(Issue(code="EMPTY", fields=["total"], message="Tổng không dương"))
+        issues.append(Issue(code=Code.SUM_MISMATCH, lines=bad_lines, fields=["subtotal"], message=msg(
+            "SUM_MISMATCH", items_sum=items_sum, subtotal=receipt.subtotal, delta=items_sum - receipt.subtotal)))
+
+    base = receipt.subtotal if receipt.subtotal is not None else items_sum
+    adjustments = sum(a.amount for a in receipt.adjustments)
+    computed = base + adjustments
+    total_ok = computed == receipt.total
+    if not total_ok and _is_rounding(receipt.total, computed):
+        total_ok = True
+        issues.append(Issue(code=Code.ROUNDING, fields=["total"], message=msg("ROUNDING", total=receipt.total, computed=computed)))
+    if not total_ok:
+        issues.append(Issue(code=Code.TOTAL_MISMATCH, fields=["total"], message=msg(
+            "TOTAL_MISMATCH", base=base, adjustments=adjustments, computed=computed, total=receipt.total, delta=computed - receipt.total)))
+
+    for j, adjustment in enumerate(receipt.adjustments):
+        field = [f"adjustments[{j}]"]
+        if UNPRINTED_LABEL.search(adjustment.label):
+            issues.append(Issue(code=Code.ADJ_UNPRINTED, fields=field, message=msg(
+                "ADJ_UNPRINTED", label=adjustment.label, amount=adjustment.amount)))
+        if adjustment.kind in ("service", "tax") and adjustment.amount < 0:
+            issues.append(Issue(code=Code.ADJ_SIGN, fields=field, message=msg("ADJ_SIGN", label=adjustment.label)))
+        match = PERCENT.search(adjustment.label)
+        if match:
+            percent = float(match.group(1).replace(",", "."))
+            before = receipt.adjustments[:j]
+            # The percentage may apply to the subtotal, to the running amount, or to the amount after discounts only.
+            bases = {
+                base,
+                base + sum(a.amount for a in before),
+                base + sum(a.amount for a in before if a.kind == "discount"),
+            }
+            if not _percent_matches(adjustment, bases, percent):
+                # When the sums already match, the total confirms the amount; the label is just truncated ("5% + tax").
+                code = Code.ADJ_PCT_MINOR if sum_ok and total_ok else Code.ADJ_PCT
+                issues.append(Issue(code=code, fields=field, message=msg(
+                    "ADJ_PCT", label=adjustment.label, percent=match.group(0), base=base,
+                    expected=round(percent * base / 100), amount=adjustment.amount)))
+
+    if receipt.total <= 0:
+        issues.append(Issue(code=Code.EMPTY, fields=["total"], message=msg("NON_POSITIVE_TOTAL")))
     return issues
 
 
-def autofix(r: Receipt) -> tuple[Receipt, list[str]]:
-    """Sửa bằng code khi chỉ có đúng một cách làm mọi phép cộng khớp."""
-    r = normalize(r)
-    fixes = []
-    if r.subtotal is not None:
-        s = sum(it.line_total for it in r.items)
-        cands = [i for i, it in enumerate(r.items) if not _line_ok(it)
-                 and s - it.line_total + round(it.qty * it.unit_price) == r.subtotal]
-        if len(cands) == 1:
-            it = r.items[cands[0]]
-            fixes.append(f"Dòng {cands[0]+1}: thành tiền {it.line_total} -> {round(it.qty*it.unit_price)} (khớp SL x đơn giá và tạm tính)")
-            it.line_total = round(it.qty * it.unit_price)
-    # Bill in "Tổng tiền đã giảm": chỉ giữ nhóm dòng giảm giá cộng đúng bằng số đó (vd "KM Masan" in để biết, không trừ)
-    disc = [a for a in r.adjustments if a.kind == "discount"]
-    if r.discount_total is not None and disc and sum(a.amount for a in disc) != -abs(r.discount_total):
-        from itertools import combinations
-        want = -abs(r.discount_total)
-        subs = [c for k in range(len(disc) + 1) for c in combinations(disc, k) if sum(a.amount for a in c) == want]
-        if len(subs) == 1:
-            drop = [a for a in disc if a not in subs[0]]
-            fixes.append("Bỏ " + ", ".join(f"'{a.label}' ({a.amount})" for a in drop)
-                         + f": bill in tổng đã giảm {want}, các dòng này không trừ vào tổng")
-            r.adjustments = [a for a in r.adjustments if a not in drop]
-    # Tạm tính là số duy nhất lệch: các dòng + điều chỉnh = tổng đúng từng đồng -> tạm tính đọc sai
-    s = sum(it.line_total for it in r.items)
-    if r.subtotal is not None and r.subtotal != s and s + sum(a.amount for a in r.adjustments) == r.total:
-        fixes.append(f"Tạm tính {r.subtotal} -> {s} (các dòng + điều chỉnh khớp đúng tổng)")
-        r.subtotal = s
-    # Thuế "đã bao gồm" bị cộng thêm: bỏ đi nếu nhãn nói đã gồm và bỏ xong thì tổng khớp đúng
-    base = r.subtotal if r.subtotal is not None else sum(it.line_total for it in r.items)
-    for j, a in enumerate(r.adjustments):
-        if INCLUDED.search(a.label) and base + sum(x.amount for x in r.adjustments) - a.amount == r.total:
-            fixes.append(f"Bỏ '{a.label}' ({a.amount}): thuế đã gồm trong giá, không cộng thêm")
-            del r.adjustments[j]
-            break
-    return r, fixes
-
-
 def is_money_ok(issues: list[Issue]) -> bool:
-    return all(i.code in MINOR for i in issues)
+    return all(issue.code in MINOR_CODES for issue in issues)
 
 
 def uncertain(issues: list[Issue]) -> tuple[list[int], list[str]]:
-    lines, fields = set(), set()
-    for i in issues:
-        if i.code in MINOR:
+    """Lines and fields the user has to confirm."""
+    lines: set[int] = set()
+    fields: set[str] = set()
+    for issue in issues:
+        if issue.code in MINOR_CODES:
             continue
-        lines.update(i.lines)
-        fields.update(i.fields)
+        lines.update(issue.lines)
+        fields.update(issue.fields)
     return sorted(lines), sorted(fields)

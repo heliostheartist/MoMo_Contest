@@ -8,7 +8,7 @@
 cd reader
 pip install -r requirements.txt
 cp .env.example .env                            # điền ANTHROPIC_API_KEY
-python -m tests.test_check && python -m tests.test_team
+python -m tests.test_check && python -m tests.test_team && python -m tests.test_rules
 python -m receipt.reader anh.jpg vote           # đọc 1 ảnh, in ReadResult
 python -m uvicorn receipt.api:app --port 8100   # dịch vụ đọc + trang sửa: http://localhost:8100
 ```
@@ -36,18 +36,31 @@ Khác biệt với schema chung (cần SE quyết nếu muốn đổi):
 
 ## Cấu trúc
 
-| File | Việc |
-|---|---|
-| `receipt/schema.py` | Schema nội bộ (tiền nguyên đồng, giảm giá số âm, các dòng điều chỉnh) |
-| `receipt/check.py` | Đối chiếu SL × đơn giá, tổng dòng = tạm tính, tạm tính + điều chỉnh = tổng, %, làm tròn; tự sửa bằng code khi chỉ có một cách làm mọi số khớp |
-| `receipt/reader.py` | Các chế độ: `single`, `check`, `agent` (gửi lỗi cho model sửa, đã bỏ vì model bịa số), `vote` (chốt) |
-| `receipt/team.py` | Chuyển sang `schemas/receipt.schema.json` |
-| `receipt/llm.py` | Gọi model (API / Claude CLI), đếm token, tính giá |
-| `receipt/api.py`, `receipt/edit.html` | `/read`, `/check`, `/confirm`; trang sửa tô vàng dòng nghi ngờ |
-| `tools/mcocr.py` | Bộ đo hóa đơn Việt thật MC-OCR 2021 (nhãn tổng tiền) |
-| `tools/cord.py`, `tools/degrade.py` | Bộ đo CORD-v2 (nhãn từng dòng) và bản ảnh mờ |
-| `tools/eval.py` | Đo song song, 3 lần chạy, bộ test khóa bằng hash |
-| `results/` | Bảng kết quả các lần chạy test và nhật ký mở khóa test |
+```
+reader/
+  receipt/
+    prompts/          prompt hệ thống và mẫu lời nhắn (tiếng Anh), nạp qua resources.py
+    schemas/          JSON Schema đầu ra của mô hình
+    config.py         ngưỡng, giới hạn, model (chỉ RECEIPT_MODEL đọc từ môi trường)
+    models.py         mô hình dữ liệu (Receipt, Issue, ReadResult)
+    check.py          bất biến số học và mã lỗi
+    repair.py         chuẩn hóa và sửa khi chỉ có một cách làm mọi số khớp
+    consensus.py      giao thức đồng thuận đọc độc lập
+    extraction.py     một phiên đọc: gọi mô hình, cộng token và chi phí
+    reader.py         luồng đọc theo chế độ single, check, vote, agent
+    rules.py          lời mô tả cách chia -> quy tắc chia đã kiểm tra
+    team.py           chuyển sang schemas/receipt.schema.json của nhóm
+    llm/              nhà cung cấp (Anthropic API, Claude CLI), giá, thử lại
+    imaging.py        giải mã, thu nhỏ, cắt ảnh
+    cache.py          bộ nhớ đệm kết quả theo mã băm ảnh
+    messages.py       thông điệp hiển thị cho người dùng (tiếng Việt)
+    api.py, edit.html dịch vụ HTTP và trang sửa hóa đơn
+  tools/              tạo bộ đo (mcocr, cord, degrade), chạy đo song song (eval)
+  tests/              kiểm tra bất biến, schema nhóm, quy tắc chia
+  results/            bảng kết quả các lần chạy test, nhật ký mở khóa test
+```
+
+Muốn đổi prompt chỉ cần sửa file trong `receipt/prompts/`; không có prompt nào nằm trong mã Python.
 
 ## Tạo lại bộ đo
 

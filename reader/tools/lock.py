@@ -1,4 +1,4 @@
-"""Khóa bộ test bằng hash. File test.lock đã có trong repo thì bộ tạo lại phải ra đúng hash đó."""
+"""Hash-locks a test split. If test.lock already exists, the regenerated split must reproduce the same hash."""
 import hashlib, json
 from pathlib import Path
 

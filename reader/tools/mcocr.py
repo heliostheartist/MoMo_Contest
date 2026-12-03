@@ -1,10 +1,10 @@
-"""MC-OCR 2021 (ảnh hóa đơn Việt Nam chụp điện thoại, nhãn TOTAL_COST do người làm) -> manifest.
+"""MC-OCR 2021 (Vietnamese receipts photographed with phones, human TOTAL_COST labels) -> manifest.
 
 python tools/mcocr.py --n 300
-Ảnh: huggingface.co/datasets/wuiynosuy/Bill_dataset_vietnamese ; nhãn: tqhuyen/MC_OCR2021 (mcocr_train_df.csv)
-Chỉ có đáp án TỔNG TIỀN (không có từng dòng) -> đo "đúng tổng" và "sai mà không báo".
-Ra: data/mcocr/manifest.json (dev đã sửa nhãn theo label_fixes.json) và data/mcocr_audited/manifest.json
-(thêm nhãn test đã soát theo label_audit_test.json). Bộ test phải khớp data/mcocr/test.lock.
+Images: huggingface.co/datasets/wuiynosuy/Bill_dataset_vietnamese; labels: tqhuyen/MC_OCR2021 (mcocr_train_df.csv).
+Only the TOTAL is labelled (no line items), so the benchmark measures "total correct" and "silent error".
+Writes data/mcocr/manifest.json (dev labels fixed per label_fixes.json) and data/mcocr_audited/manifest.json
+(test labels also corrected per label_audit_test.json). The test split must match data/mcocr/test.lock.
 """
 import argparse, csv, hashlib, json, random, re, subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -24,7 +24,7 @@ def curl(*args):
 
 
 def list_images():
-    """Tên mọi ảnh trên HF (API phân trang qua header Link)."""
+    """Names of all images on the Hugging Face dataset (the API paginates through the Link header)."""
     names, url = [], TREE_URL
     while url:
         head, body = re.split(r"\r?\n\r?\n", curl("-i", url), maxsplit=1)
@@ -35,9 +35,9 @@ def list_images():
 
 
 def money(t):
-    """Mọi số tiền trong chuỗi ('74,000', '74.000 VND', '685000 685000'); bỏ phần thập phân ',00'."""
+    """All amounts in a string ('74,000', '74.000 VND', '685000 685000'); the decimal ',00' is dropped."""
     out = set()
-    if re.search(r"\d{1,2}/\d{1,2}/\d{2,4}", t):  # nhãn gán nhầm ngày thành tổng tiền
+    if re.search(r"\d{1,2}/\d{1,2}/\d{2,4}", t):  # annotators sometimes labelled the date as the total
         return out
     t = re.sub(r"(\d)\s*([.,])\s*(\d)", r"\1\2\3", t)  # "47 . 500" -> "47.500"
     for tok in re.findall(r"\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?|\d{1,3}(?: \d{3})+|\d{3,}", t):
@@ -49,7 +49,7 @@ def money(t):
 def total_of(row):
     vals = set().union(*[money(t) for t, l in zip(row["anno_texts"].split("|||"), row["anno_labels"].split("|||"))
                          if l == "TOTAL_COST"] or [set()])
-    return vals.pop() if len(vals) == 1 else None  # 0 hoặc >1 số khác nhau -> nhãn không rõ, bỏ
+    return vals.pop() if len(vals) == 1 else None  # zero or several distinct numbers -> ambiguous label, skip
 
 
 def main():
@@ -88,7 +88,7 @@ def main():
         m["split"] = "test" if i in test else "dev"
     T = [m for m in man if m["split"] == "test"]
     lock_test(OUT, T)
-    # Nhãn sửa tay có lý do: dev sửa thẳng; test giữ nhãn gốc, bản đã soát ghi riêng ra data/mcocr_audited/
+    # Hand corrections carry a reason: dev labels are fixed in place; the test split keeps the original labels and the audited copy goes to data/mcocr_audited/
     fixes = json.loads((OUT / "label_fixes.json").read_text(encoding="utf-8"))
     for m in man:
         if m["id"] in fixes and m["split"] == "dev":

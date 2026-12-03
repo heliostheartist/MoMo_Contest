@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["merchant", "date", "items", "subtotal", "adjustments", "discount_total", "total"],
+  "properties": {
+    "merchant": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+    "date": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "qty", "unit_price", "line_total"],
+        "properties": {
+          "name": {"type": "string"},
+          "qty": {"type": "number"},
+          "unit_price": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+          "line_total": {"type": "integer"}
+        }
+      }
+    },
+    "subtotal": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+    "adjustments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "kind", "amount"],
+        "properties": {
+          "label": {"type": "string"},
+          "kind": {"type": "string", "enum": ["discount", "service", "tax", "other"]},
+          "amount": {"type": "integer"}
+        }
+      }
+    },
+    "discount_total": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+    "total": {"type": "integer"}
+  }
+}

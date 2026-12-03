@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["members", "items", "extra_charges_split", "unclear"],
+  "properties": {
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "prepaid"],
+        "properties": {"name": {"type": "string"}, "prepaid": {"type": "integer"}}
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "eaters"],
+        "properties": {"index": {"type": "integer"}, "eaters": {"type": "array", "items": {"type": "string"}}}
+      }
+    },
+    "extra_charges_split": {"anyOf": [{"type": "string", "enum": ["proportional", "equal"]}, {"type": "null"}]},
+    "unclear": {"type": "array", "items": {"type": "string"}}
+  }
+}

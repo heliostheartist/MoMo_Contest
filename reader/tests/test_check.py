@@ -1,5 +1,6 @@
-from receipt.schema import Receipt
-from receipt.check import check, autofix, normalize, is_money_ok
+from receipt.models import Receipt
+from receipt.check import check, is_money_ok
+from receipt.repair import autofix, normalize
 
 
 def R(**k):
@@ -85,7 +86,7 @@ def test_no_items_asks_user_to_confirm_total():
 
 
 def test_informational_promo_dropped_by_printed_discount_total():
-    # VinMart: 9.000 + 13.600, "KM" -2.700 (có trừ), "KM Masan" -1.000 (in để biết), tổng đã giảm 2.700, tổng 19.900
+    # VinMart: 9.000 + 13.600, "KM" -2.700 (deducted), "KM Masan" -1.000 (printed for information), total discount 2.700, total 19.900
     r = normalize(Receipt(items=[dict(name="Trà xanh", qty=1, unit_price=9000, line_total=9000),
                                  dict(name="Omachi", qty=1, unit_price=13600, line_total=13600)],
                           adjustments=[dict(label="KM", kind="discount", amount=-2700),
