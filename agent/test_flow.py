@@ -2,6 +2,7 @@
 
 Mặc định dùng model GIẢ LẬP (không cần API key): vision trả hóa đơn mẫu; model ngôn ngữ trả
 quy tắc sai ở vòng 1 (thiếu món, tính hai lần) để thấy vòng sửa chạy. Mọi phép tính tiền vẫn do code thật.
+Gọi server đã deploy:  python test_flow.py --live anh.jpg --url https://xxxx.us-east-1.awsapprunner.com
 Dùng model thật:  python test_flow.py --live anh_hoa_don.jpg   (cần GEMINI_API_KEY trong môi trường)
 """
 import json
@@ -52,11 +53,16 @@ def step(name, cond, info=""):
 
 
 def main():
-    live = "--live" in sys.argv
+    remote = "--url" in sys.argv  # --url https://... : gọi server đã deploy qua HTTP (luôn là model thật)
+    live = "--live" in sys.argv or remote
     if not live:
         vision.read_receipt = lambda data: dict(BILL)
         rules.call_model = fake_model
-    c = TestClient(app)
+    if remote:
+        import httpx
+        c = httpx.Client(base_url=sys.argv[sys.argv.index("--url") + 1].rstrip("/"), timeout=300)
+    else:
+        c = TestClient(app)
     img = open(sys.argv[sys.argv.index("--live") + 1], "rb").read() if live else b"\x89PNG fake"
     r = c.post("/bills", files={"image": ("bill.png", img, "image/png")}, data={"description": LIVE_DESC if live else DESC})
     print("MÔ TẢ CHIA GỬI ĐI:", LIVE_DESC if live else DESC)
@@ -67,8 +73,8 @@ def main():
     for i in items:
         print(f"    {i['index']}. {i['name']}  x{i['quantity']}  {i['amount']}đ  ({i['confidence']})")
     target = items[-1]  # feedback nhắc tới một món có thật trên hóa đơn này (món cuối)
-    plan_before = service.BILLS[bid]["plan"].model_dump()
-    print("QUY TẮC TRƯỚC FEEDBACK:", json.dumps(plan_before, ensure_ascii=False))
+    if not remote:  # trạng thái server ở máy khác, không đọc được quy tắc
+        print("QUY TẮC TRƯỚC FEEDBACK:", json.dumps(service.BILLS[bid]["plan"].model_dump(), ensure_ascii=False))
     if not live:
         step("vòng sửa: vòng 1 sai, vòng 2 đúng", r.json()["validation_rounds"] == 2, f"rounds={r.json()['validation_rounds']}")
         step("lỗi cụ thể được gửi lại model", "tính hai lần" in calls[1] and "chưa có quy tắc" in calls[1])
@@ -94,7 +100,8 @@ def main():
     fb = c.post(f"/bills/{bid}/feedback", json={"member": "Minh", "message": msg})
     step("POST feedback", fb.status_code == 200, fb.text[:200])
     sh = c.get(f"/bills/{bid}/share").json()
-    print("QUY TẮC SAU FEEDBACK:", json.dumps(service.BILLS[bid]["plan"].model_dump(), ensure_ascii=False))
+    if not remote:
+        print("QUY TẮC SAU FEEDBACK:", json.dumps(service.BILLS[bid]["plan"].model_dump(), ensure_ascii=False))
     print("GROSS TRƯỚC:", gross_before, "SAU:", {s["member_name"]: s["gross"] for s in sh["shares"]})
     step("sau feedback tổng vẫn khớp, version 2", sum(s["gross"] for s in sh["shares"]) == sh["total"] and sh["version"] == 2)
     pids = {s["member_name"]: s for s in sh["shares"]}
