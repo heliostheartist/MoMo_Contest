@@ -38,5 +38,6 @@
 - [Đặc tả OpenAPI](../backend/src/docs/openapi.yaml)
 - [Giao diện tài liệu API](../backend/src/docs/index.html) (phục vụ tại `/api/docs/` khi chạy ứng dụng)
 - [Hướng dẫn chạy ứng dụng và PostgreSQL](../README.md#chạy-ứng-dụng-cùng-postgresql)
+- [Triển khai lên VPS k3s](../deploy/k3s/README.md): bản đang chạy tại https://momo.103-110-33-52.sslip.io
 - [Hướng dẫn đăng nhập và deploy lên AWS Sandbox](deployment/aws-sandbox.md)
 - [Triển khai Vercel và Supabase](deployment/vercel-supabase.md)
