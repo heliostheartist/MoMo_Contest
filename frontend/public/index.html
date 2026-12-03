@@ -10,10 +10,9 @@
     :root{--pink:#A50064;--pink2:#FF4FA0;--deep:#4A0030;--ink:#1D2330;--muted:#6B7385;--line:#ECEEF2;--bg:#F6F7F9;--ok:#13A35B;--okbg:#E9F8F0;--bad:#E5484D;--badbg:#FFF0F0;--soft:#FBF1F7}
     *{box-sizing:border-box}
     html,body{margin:0}
-    body{font-family:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;color:var(--ink);min-height:100vh;
-      background:radial-gradient(1200px 700px at 10% -10%,#C2187A 0,transparent 60%),radial-gradient(900px 700px at 100% 100%,#6A1B9A 0,transparent 60%),linear-gradient(135deg,var(--deep),#2A0A3A 60%,#12091F)}
-    .app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:110px}
-    @media(min-width:600px){.app{margin:28px auto;min-height:auto;border-radius:34px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.45)}}
+    body{font-family:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;color:var(--ink);min-height:100vh;background:#E9EBF0}
+    .app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+    @media(min-width:600px){.app{box-shadow:0 0 0 1px #DADDE4,0 20px 60px rgba(29,35,48,.12)}}
     .bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top)) 20px 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
     .kicker{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--pink)}
     .bar h1{margin:2px 0 0;font-size:22px;font-weight:800}
@@ -30,7 +29,7 @@
     .ghost{background:var(--soft);color:var(--pink)}
     .plain{background:transparent;color:var(--pink);padding:10px 4px}
     button:disabled{opacity:.55;cursor:wait}
-    .capture{width:100%;padding:18px;border-radius:18px;background:linear-gradient(140deg,var(--pink2),var(--pink));color:#fff;font-size:16px;box-shadow:0 10px 24px rgba(165,0,100,.25)}
+    .capture{width:100%;padding:18px;border-radius:18px;background:var(--pink);color:#fff;font-size:16px}
     .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
     .hint{font-size:13px;color:var(--muted);margin:10px 2px 0;line-height:1.45}
     .chip{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:11px 13px;font-size:14px;font-weight:600;margin-top:12px;line-height:1.4}
@@ -56,7 +55,7 @@
     .voice{background:var(--soft);border:1px solid #F3D9E8;border-radius:18px;padding:12px}
     .voice label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--pink);margin-bottom:8px}
     .voice textarea{resize:vertical;min-height:64px;border-color:#F0D3E3}
-    .mic{width:48px;height:48px;border-radius:24px;padding:0;background:var(--pink);color:#fff;box-shadow:0 6px 16px rgba(165,0,100,.3)}
+    .mic{width:48px;height:48px;border-radius:24px;padding:0;background:var(--pink);color:#fff}
     .mic.listening{animation:pulse 1s infinite}
     @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(165,0,100,.45)}100%{box-shadow:0 0 0 16px rgba(165,0,100,0)}}
     #members{display:flex;flex-direction:column;gap:10px;margin-top:12px}
@@ -65,8 +64,7 @@
     .av{width:40px;height:40px;border-radius:20px;color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:16px;background:#C8CDD6}
     .member .prepaid{text-align:right}
     .notice{font-size:12px;color:var(--muted);line-height:1.5;padding:0 6px}
-    .cta{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent);z-index:6}
-    @media(min-width:600px){.cta{bottom:28px}}
+    .cta{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(29,35,48,.06);z-index:6}
     .cta button{width:100%;padding:16px;font-size:16px;border-radius:16px}
     #status{display:block;text-align:center;font-size:13px;margin-top:6px}
     #status.error,.error{color:var(--bad)}
