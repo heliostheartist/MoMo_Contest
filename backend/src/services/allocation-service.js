@@ -30,23 +30,27 @@ export function calculateAllocation(receipt, rule) {
   for (const item of receipt.items) {
     const r = ruleByItem.get(item.index);
     if (!r) throw new Error(`Chưa có quy tắc chia cho món ${item.index}: ${item.name}`);
-    const selected = (r.shares || []).map((s) => ({ s, i: indexByName.get(normalized(s.member_name)) }));
+    const requestedShares = Array.isArray(r.shares) ? r.shares : [];
+    const shareType = requestedShares.length ? r.type : "equal";
+    const selected = requestedShares.length
+      ? requestedShares.map((s) => ({ s, i: indexByName.get(normalized(s.member_name)) }))
+      : members.map((m, i) => ({ s: { member_name: m.name }, i }));
     if (selected.some((x) => x.i === undefined)) throw new Error(`Tên thành viên không tồn tại ở món ${item.index}`);
-    if (!selected.length || new Set(selected.map((x) => x.i)).size !== selected.length) throw new Error(`Danh sách người chia món ${item.index} bị trống hoặc lặp`);
+    if (new Set(selected.map((x) => x.i)).size !== selected.length) throw new Error(`Danh sách người chia món ${item.index} bị lặp`);
     const weights = selected.map(({ s, i }) => {
-      if (r.type === "exact") {
+      if (shareType === "exact") {
         if (!Number.isSafeInteger(s.amount) || s.amount < 0) throw new Error(`Số tiền exact không hợp lệ ở món ${item.index}`);
         return { i, amount: s.amount };
       }
-      const weight = r.type === "by_person" ? (s.quantity ?? 1) : 1;
+      const weight = shareType === "by_person" ? (s.quantity ?? 1) : 1;
       if (!Number.isSafeInteger(weight) || weight < 1) throw new Error(`Số phần không hợp lệ ở món ${item.index}`);
       return { i, weight };
     });
     let amounts;
-    if (r.type === "exact") {
+    if (shareType === "exact") {
       amounts = weights.map((x) => x.amount);
       if (amounts.reduce((a, x) => a + x, 0) !== item.amount) throw new Error(`Chia exact món ${item.index} không bằng thành tiền`);
-    } else if (["equal", "by_person", "exclude"].includes(r.type)) {
+    } else if (["equal", "by_person", "exclude"].includes(shareType)) {
       amounts = allocateLargestRemainder(item.amount, weights.map((x, j) => ({ weight: x.weight, key: members[selected[j].i].name })));
     } else throw new Error(`Kiểu chia không hỗ trợ: ${r.type}`);
     selected.forEach(({ i }, j) => itemRows[i].push({ item_index: item.index, item_name: item.name, amount: amounts[j] }));
