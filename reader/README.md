@@ -24,6 +24,8 @@ Model chọn bằng `RECEIPT_MODEL`:
 - `ready: true`: các phép cộng khớp. Gửi thẳng `receipt_team` (bỏ `ready`, `issues`) vào `POST /api/receipts`. Backend kiểm lại cùng các ràng buộc.
 - `ready: false`: mở trang sửa. Các dòng `confidence: "low"` kèm `note` là câu hỏi cho người dùng; `issues` là lý do.
 
+`POST /rules` (JSON: `text`, `items`, `members`, `total`) nhận lời mô tả cách chia, nói hoặc gõ, ví dụ "Bia chỉ An với Bình uống, An ứng trước 200 nghìn, phí thuế chia đều". Model chuyển lời thành `members` (kèm tiền đã ứng), `items` (ai ăn món nào), `extra_charges_split`. Code kiểm tra tên, số thứ tự món và tổng tiền ứng; điểm mơ hồ trả về trong `questions` (`ready: false`) thay vì đoán. Giao diện web có nút micro dùng nhận dạng giọng nói của trình duyệt (Chrome, Edge).
+
 Khác biệt với schema chung (cần SE quyết nếu muốn đổi):
 
 | Trên hóa đơn | Cách đưa vào schema chung |

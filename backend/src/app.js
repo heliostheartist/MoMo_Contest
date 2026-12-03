@@ -25,6 +25,19 @@ app.post("/api/read", express.raw({ type: "multipart/form-data", limit: "8mb" })
     res.status(response.status).type("application/json").send(payload);
   } catch (error) { next(error); }
 });
+// Lời mô tả cách chia (nói hoặc gõ) -> quy tắc chia đã được bộ đọc kiểm tra.
+app.post("/api/rules", async (req, res, next) => {
+  const readerUrl = process.env.RECEIPT_READER_URL || "http://localhost:8100/read";
+  const rulesUrl = process.env.RECEIPT_RULES_URL || readerUrl.replace(/\/read$/, "/rules");
+  try {
+    const response = await fetch(rulesUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(req.body ?? {}),
+    });
+    res.status(response.status).type("application/json").send(await response.text());
+  } catch (error) { next(error); }
+});
 app.use("/api/receipts", receiptsRouter);
 app.use("/api/docs", express.static(join(__dirname, "docs")));
 app.use(express.static(join(__dirname, "../../frontend/public")));

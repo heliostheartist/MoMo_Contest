@@ -15,6 +15,8 @@ from .schema import Receipt, ReadResult
 from .check import check, normalize, is_money_ok, uncertain
 from . import llm
 from .team import from_result
+from . import rules
+from pydantic import BaseModel
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE, REAL = ROOT / "runs" / "cache", ROOT / "data" / "real"
@@ -41,6 +43,24 @@ async def read_ep(image: UploadFile, mode: str = Form("vote")):
     CACHE.mkdir(parents=True, exist_ok=True)
     key.write_text(res.model_dump_json(), encoding="utf-8")
     return dict(json.loads(res.model_dump_json()), receipt_team=from_result(res), sha256=h, cached=False)
+
+
+class RulesIn(BaseModel):
+    text: str
+    items: list[dict] = []
+    members: list[str] = []
+    total: int = 0
+
+
+@app.post("/rules")
+async def rules_ep(body: RulesIn):
+    """Lời mô tả cách chia (nói hoặc gõ) -> quy tắc chia đã kiểm tra."""
+    if not body.text.strip() or len(body.text) > 2000:
+        raise HTTPException(400, "Lời mô tả trống hoặc quá dài")
+    try:
+        return await run_in_threadpool(rules.parse, body.text, body.items, body.members, body.total)
+    except Exception as e:
+        raise HTTPException(502, f"Không hiểu được lời mô tả: {e}")
 
 
 @app.post("/check")
