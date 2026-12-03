@@ -9,6 +9,10 @@ if (!connectionString) {
 
 export const pool = new Pool({
   connectionString,
+  // Vercel tạo pool theo từng function instance; giữ ít kết nối trên mỗi instance.
+  max: process.env.VERCEL ? 1 : 10,
+  idleTimeoutMillis: process.env.VERCEL ? 5_000 : 30_000,
+  connectionTimeoutMillis: 10_000,
   ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
 });
 
