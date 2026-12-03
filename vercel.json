@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "outputDirectory": "frontend/public",
+  "functions": {
+    "api/[...path].js": {
+      "includeFiles": "backend/src/**"
+    }
+  }
+}

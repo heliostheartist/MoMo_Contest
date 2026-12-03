@@ -39,3 +39,4 @@
 - [Giao diện tài liệu API](../backend/src/docs/index.html) (phục vụ tại `/api/docs/` khi chạy ứng dụng)
 - [Hướng dẫn chạy ứng dụng và PostgreSQL](../README.md#chạy-ứng-dụng-cùng-postgresql)
 - [Hướng dẫn đăng nhập và deploy lên AWS Sandbox](deployment/aws-sandbox.md)
+- [Triển khai Vercel và Supabase](deployment/vercel-supabase.md)
