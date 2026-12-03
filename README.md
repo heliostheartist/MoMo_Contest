@@ -42,17 +42,18 @@ Ví dụ: `feat: thêm tải ảnh hóa đơn`, `docs: bổ sung quy tắc commi
 - Cần Docker và Docker Compose. Chạy `docker compose up --build`; ứng dụng ở `http://localhost:3000`, tài liệu API ở `/api/docs/`.
 - Compose tạo PostgreSQL local với dữ liệu được giữ trong volume `postgres_data`. Mật khẩu trong Compose chỉ dành cho máy phát triển, không dùng khi triển khai công khai.
 - Khi chạy backend trực tiếp, đặt `DATABASE_URL` trỏ tới PostgreSQL trước `npm start`. Với dịch vụ yêu cầu TLS, đặt thêm `DATABASE_SSL=true`.
+- Để đọc ảnh bill, chạy dịch vụ trong `reader/` trên cổng 8100 và đặt `RECEIPT_READER_URL` cho backend (mặc định `http://localhost:8100/read`). Giao diện cho phép chụp ảnh bằng camera hoặc chọn ảnh từ máy; nếu bộ đọc không chạy, vẫn nhập món thủ công được.
 - Khi triển khai công khai, tạo PostgreSQL riêng trên hosting, đặt `DATABASE_URL` trong cấu hình bí mật của dịch vụ app, rồi triển khai Dockerfile ở thư mục gốc repo.
 - Nếu dùng Vercel và Supabase, xem [hướng dẫn triển khai Vercel/Supabase](docs/deployment/vercel-supabase.md). Backend dùng PostgreSQL chuẩn qua `DATABASE_URL`; Vercel phục vụ frontend tĩnh và API function cùng origin.
 
 ### Luồng hiện có
 
-- Mở trang chủ để nhập hóa đơn thủ công, thêm thành viên và tính phần chia đều. Hóa đơn được lưu trong PostgreSQL.
+- Mở trang chủ để chụp/tải ảnh bill và đọc hóa đơn (khi dịch vụ reader được cấu hình), hoặc nhập món thủ công; thêm thành viên và tính phần chia. Hóa đơn được lưu trong PostgreSQL.
 - API `POST /api/receipts/:id/allocation/preview` nhận quy tắc `SplitRule` và trả kết quả xem trước. Bộ tính dùng số nguyên đồng, quy tắc phần dư lớn nhất và khóa tên thành viên ổn định; quy tắc `equal`, `by_person`, `exact`, `exclude` được hỗ trợ.
 - Phí phục vụ, thuế và giảm giá được phân bổ theo tỷ lệ món hoặc chia đều. API từ chối tổng món, tổng hóa đơn hoặc quy tắc phân bổ không khớp.
 - API đầy đủ ở `/api/docs/`.
 
-Đọc ảnh bằng mô hình, lưu kết quả phân bổ và trạng thái thanh toán, link riêng cho thành viên, QR VietQR theo tài khoản thật, và luồng sửa quy tắc từ phản hồi chưa được nối vào ứng dụng. Không nhập thông tin tài khoản thật vào mã nguồn; các mục này cần cấu hình và xác nhận từ nhóm trước khi bật.
+Lưu kết quả phân bổ và trạng thái thanh toán, link riêng cho thành viên, QR VietQR theo tài khoản thật, và luồng sửa quy tắc từ phản hồi chưa được nối vào ứng dụng. Không nhập thông tin tài khoản thật vào mã nguồn; các mục này cần cấu hình và xác nhận từ nhóm trước khi bật.
 
 ## Làm việc với agent
 
