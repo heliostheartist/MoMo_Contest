@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+runs/
+data/real/
+data/*/raw/
+data/*/img/
+data/*/manifest.json
+data/mcocr_audited/
