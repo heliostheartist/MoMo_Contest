@@ -1,0 +1,124 @@
+# MoMo Contest trên VPS k3s dùng chung: namespace riêng, Traefik + Let's Encrypt (resolver "le").
+# Bí mật tạo trên VPS, không nằm trong file này:
+#   kubectl -n momo create secret generic db --from-literal=POSTGRES_PASSWORD=<ngẫu nhiên>
+#   kubectl -n momo create secret generic app-env --from-literal=ANTHROPIC_API_KEY=<key>
+# Image app: build trên VPS rồi nạp vào k3s (xem deploy/k3s/README.md).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: momo
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db
+  namespace: momo
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: momo
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: momo-db}}
+  template:
+    metadata: {labels: {app: momo-db}}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: POSTGRES_DB, value: momo_contest}
+            - {name: POSTGRES_USER, value: momo}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: db, key: POSTGRES_PASSWORD}}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          ports: [{containerPort: 5432}]
+          readinessProbe:
+            exec: {command: [pg_isready, -U, momo, -d, momo_contest]}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 20m, memory: 48Mi}
+            limits: {memory: 160Mi}
+          volumeMounts: [{name: data, mountPath: /var/lib/postgresql/data}]
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: db}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: momo
+spec:
+  selector: {app: momo-db}
+  ports: [{port: 5432, targetPort: 5432}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: momo
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: momo-app}}
+  template:
+    metadata: {labels: {app: momo-app}}
+    spec:
+      containers:
+        - name: app
+          image: momo-app:latest  # CI/script đặt tag cụ thể bằng kubectl set image
+          imagePullPolicy: Never
+          env:
+            - {name: PORT, value: "3000"}
+            - {name: RECEIPT_MODEL, value: "anthropic:claude-haiku-5-5"}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: db, key: POSTGRES_PASSWORD}}
+            - {name: DATABASE_URL, value: "postgres://momo:$(DB_PASSWORD)@db:5432/momo_contest"}
+          envFrom:
+            - secretRef: {name: app-env, optional: true}  # ANTHROPIC_API_KEY
+          ports: [{containerPort: 3000}]
+          readinessProbe:
+            httpGet: {path: /api/health, port: 3000}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 160Mi}
+            limits: {memory: 384Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: momo
+spec:
+  selector: {app: momo-app}
+  ports: [{port: 80, targetPort: 3000}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+  namespace: momo
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.tls.certresolver: le
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: momo.103-110-33-52.sslip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: web, port: {number: 80}}}
+  tls:
+    - hosts: [momo.103-110-33-52.sslip.io]

@@ -124,7 +124,8 @@ def _vote(ask, full, trace):
                for i in lines}
         extra.append(Issue(code="READS_DISAGREE", lines=lines, fields=fields,
                            message="Các lần đọc độc lập ra số khác nhau ở " +
-                                   ", ".join([f"dòng {i+1}" for i in lines] + (["tổng"] if fields else [])) +
+                                   (", ".join([f"dòng {i+1}" for i in lines] + (["tổng"] if fields else []))
+                                    or "phần giảm giá/phí/thuế hoặc tạm tính") +
                                    (f"; số khác đọc được: {sorted({v for a in alt.values() for v in a})}" if alt else "")))
     return best, extra, len(reads)
 
