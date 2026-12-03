@@ -1,0 +1,21 @@
+# Bộ đọc hóa đơn chạy trên VPS host, dùng Claude CLI đã đăng nhập của root (bản demo tạm, thay cho ANTHROPIC_API_KEY).
+# Chỉ nghe trên cầu k3s 10.42.0.1 (pod gọi được, Internet không gọi được).
+# Cài: cp deploy/k3s/momo-reader.service /etc/systemd/system/ && systemctl enable --now momo-reader
+#      ufw allow in on cni0 to 10.42.0.1 port 8100 proto tcp comment momo-reader
+#      kubectl -n momo set env deploy/app RECEIPT_READER_URL=http://10.42.0.1:8100/read
+[Unit]
+Description=MoMo receipt reader (Claude CLI)
+After=network-online.target k3s.service
+
+[Service]
+WorkingDirectory=/opt/momo/src/reader
+Environment=HOME=/root
+Environment=PATH=/root/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=RECEIPT_MODEL=claudecli:claude-haiku-5-5
+ExecStart=/opt/momo/reader-venv/bin/python -m uvicorn receipt.api:app --host 10.42.0.1 --port 8100
+Restart=on-failure
+RestartSec=5
+MemoryMax=900M
+
+[Install]
+WantedBy=multi-user.target
